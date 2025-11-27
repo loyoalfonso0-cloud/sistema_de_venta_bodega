@@ -93,8 +93,8 @@ COLORS_LIGHT = {
     'SIDEBAR': "#F3F3F3",  # Gris claro estilo Cursor
     'SIDEBAR_DARK': "#E8E8E8",
     'SIDEBAR_LIGHT': "#F8F8F8",
-    'SIDEBAR_TEXT': "#333333",  # Texto oscuro estilo Cursor
-    'SIDEBAR_TEXT_SECONDARY': "#666666",
+    'SIDEBAR_TEXT': "#1E293B",  # Texto negro oscuro
+    'SIDEBAR_TEXT_SECONDARY': "#475569",
     'DARK_TEXT': "#1E293B",
     'BACKGROUND': "#F8FAFC",  # Slate muy claro
     'BACKGROUND_SECONDARY': "#F1F5F9",

@@ -109,7 +109,8 @@ class ProfessionalDialog:
         """
         if self.button_frame is None:
             self.button_frame = ttk.Frame(self.main_frame, style='Card.TFrame')
-            self.button_frame.pack(fill='x', padx=24, pady=(0, 24))
+            # Asegurar que el frame de botones esté al final y sea visible
+            self.button_frame.pack(fill='x', side='bottom', padx=24, pady=(0, 20))
         
         # Separador antes de los botones
         separator = tk.Frame(self.button_frame, bg='#E2E8F0', height=1)
@@ -117,7 +118,7 @@ class ProfessionalDialog:
         
         # Frame para botones
         btn_container = ttk.Frame(self.button_frame, style='Card.TFrame')
-        btn_container.pack(fill='x')
+        btn_container.pack(fill='x', pady=(0, 4))
         
         # Botones alineados a la derecha con mejor espaciado
         for i, (text, command, style_name) in enumerate(buttons):
@@ -135,9 +136,9 @@ class ProfessionalDialog:
                 text=text,
                 command=command,
                 style=btn_style,
-                width=14
+                width=16
             )
-            btn.pack(side='right', padx=(10, 0) if i > 0 else (0, 0))
+            btn.pack(side='right', padx=(10, 0) if i > 0 else (0, 0), pady=2)
     
     def _cerrar(self):
         """Cierra el diálogo"""
@@ -274,15 +275,15 @@ class ConfirmDialog(ProfessionalDialog):
         """
         # Calcular altura dinámica según el mensaje
         lineas = len(message.split('\n'))
-        altura_base = 240
-        altura_extra = max(0, (lineas - 2) * 20)
+        altura_base = 280  # Aumentada para asegurar que los botones sean visibles
+        altura_extra = max(0, (lineas - 2) * 25)
         altura = altura_base + altura_extra
         
-        super().__init__(parent, title, width=480, height=altura, resizable=False)
+        super().__init__(parent, title, width=500, height=altura, resizable=False)
         
-        # Frame de contenido del mensaje
+        # Frame de contenido del mensaje (sin expand para que los botones quepan)
         msg_frame = ttk.Frame(self.content_frame, style='Card.TFrame')
-        msg_frame.pack(fill='both', expand=True, pady=16)
+        msg_frame.pack(fill='x', pady=16)
         
         # Contenedor del icono con fondo circular (solo para warning/error)
         if icon in ['warning', 'error']:
@@ -329,16 +330,19 @@ class ConfirmDialog(ProfessionalDialog):
             font=('Segoe UI', 11),
             bg='#ffffff',
             fg='#1E293B',
-            wraplength=400,
+            wraplength=420,
             justify='center'
         )
-        msg_label.pack(pady=(0, 8))
+        msg_label.pack(pady=(0, 20))
         
-        # Botones con mejor diseño
+        # Botones con mejor diseño - asegurar que se creen después del mensaje
         self._crear_botones([
             ('Cancelar', self._no, 'secondary'),
             ('Confirmar', self._si, 'primary')
         ])
+        
+        # Forzar actualización para asegurar que los botones sean visibles
+        self.dialog.update_idletasks()
     
     def _si(self):
         """Confirma la acción"""
