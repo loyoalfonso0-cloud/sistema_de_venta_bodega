@@ -230,7 +230,7 @@ MODULES = {
     'CAJERO': 'cajero',
     'PRODUCTOS': 'productos',
     'CATEGORIAS': 'categorias',
-    
+    'INVENTARIO': 'inventario',
 }
 
 # Configuración de métodos de pago

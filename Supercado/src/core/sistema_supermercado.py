@@ -33,6 +33,7 @@ from modules.cajero.cajero_module import CajeroModule
 from modules.productos.productos_module import ProductosModule
 from modules.categorias.categorias_module import CategoriasModule
 from modules.facturas_module import FacturasModule
+from modules.inventario.inventario_module import InventarioModule
 
 
 class SistemaSupermercado:
@@ -163,6 +164,8 @@ class SistemaSupermercado:
                                           lambda: self.cambiar_modulo(MODULES['PRODUCTOS']), "productos")
         self._crear_boton_menu_empresarial(nav_frame, "Categorías", "📁", 
                                           lambda: self.cambiar_modulo(MODULES['CATEGORIAS']), "categorias")
+        self._crear_boton_menu_empresarial(nav_frame, "Inventario", "📋", 
+                                          lambda: self.cambiar_modulo(MODULES['INVENTARIO']), "inventario")
         self._crear_boton_menu_empresarial(nav_frame, "Facturas", "🧾", 
                                           lambda: self.cambiar_modulo('FACTURAS'), "facturas")
     
@@ -285,6 +288,7 @@ class SistemaSupermercado:
             MODULES['CAJERO']: CajeroModule(self),
             MODULES['PRODUCTOS']: ProductosModule(self),
             MODULES['CATEGORIAS']: CategoriasModule(self),
+            MODULES['INVENTARIO']: InventarioModule(self),
             'FACTURAS': FacturasModule(self)
         }
     
