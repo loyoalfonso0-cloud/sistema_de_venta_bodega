@@ -77,6 +77,8 @@ class CajeroModule:
     
     def mostrar_interfaz(self):
         """Muestra la interfaz del cajero"""
+        # Recargar cache de productos al mostrar la interfaz para incluir cambios recientes
+        self._precargar_cache_productos()
         # Actualizar título
         self.sistema.section_title.config(text="Crear Factura")
         
@@ -390,29 +392,37 @@ class CajeroModule:
             DEBOUNCE_VUELTO, self._calcular_vuelto_automatico)
     
     def _cargar_todos_los_productos(self):
-        """Carga todos los productos registrados en el sistema"""
+        """Carga todos los productos activos registrados en el sistema"""
         try:
             self.listbox_productos.delete(0, tk.END)
             
-            # Obtener todos los productos
+            # Obtener todos los productos activos
             if 'todos' in self.productos_cache_completo:
                 productos = self.productos_cache_completo['todos']
             else:
                 productos = self.db_manager.get_products()
             
-            if productos:
+            # Filtrar solo productos activos
+            productos_activos = []
+            for producto in productos:
+                # Verificar si el producto está activo (activo está en el índice 11 si existe)
+                activo = producto[11] if len(producto) > 11 else 1
+                if activo == 1:  # Solo incluir productos activos
+                    productos_activos.append(producto)
+            
+            if productos_activos:
                 # Ocultar mensaje si hay productos
                 if hasattr(self, 'label_sin_productos') and self.label_sin_productos:
                     self.label_sin_productos.config(text="")
                 
-                # Insertar todos los productos en la lista
-                for producto in productos:
-                    categoria = producto[4] if len(producto) > 4 and producto[4] else "Sin categoría"
-                    es_por_peso = producto[5] if len(producto) > 5 else False
+                # Insertar todos los productos activos en la lista
+                for producto in productos_activos:
+                    categoria = producto[5] if len(producto) > 5 and producto[5] else "Sin categoría"
+                    es_por_peso = producto[6] if len(producto) > 6 else False
                     precio_usd = producto[2] if len(producto) > 2 else 0.0
-                    precio_por_kg = producto[6] if len(producto) > 6 else 0.0
+                    precio_por_kg = producto[7] if len(producto) > 7 else 0.0
                     stock = producto[3] if len(producto) > 3 else 0
-                    unidad = producto[7] if len(producto) > 7 else 'unidad'
+                    unidad = producto[8] if len(producto) > 8 else 'unidad'
                     
                     # Formatear según tipo de producto
                     if es_por_peso:
@@ -426,7 +436,7 @@ class CajeroModule:
             else:
                 # Mostrar mensaje si no hay productos
                 if hasattr(self, 'label_sin_productos') and self.label_sin_productos:
-                    self.label_sin_productos.config(text="No hay productos registrados en el sistema")
+                    self.label_sin_productos.config(text="No hay productos activos registrados en el sistema")
         except Exception as e:
             print(f"Error al cargar productos: {e}")
             if hasattr(self, 'label_sin_productos') and self.label_sin_productos:
@@ -607,24 +617,43 @@ class CajeroModule:
             # Cargar todos los productos primero
             self._cargar_todos_los_productos()
             
-            # Filtrar por ID
+            # Filtrar por ID (solo productos activos)
+            # El cache usa get_products_with_stock que ya filtra activos
             productos_filtrados = []
             if 'todos' in self.productos_cache_completo:
+                # Cache ya tiene solo productos activos (de get_products_with_stock)
                 productos_filtrados = [
                     prod for prod in self.productos_cache_completo['todos']
                     if str(prod[0]) == id_texto
+                ]
+            else:
+                # Si no hay cache, obtener y filtrar
+                todos_productos = self.db_manager.get_products()
+                productos_filtrados = [
+                    prod for prod in todos_productos
+                    if str(prod[0]) == id_texto and (prod[10] if len(prod) > 10 else 1) == 1
                 ]
             
             # Si hay resultados filtrados, mostrar solo esos
             if productos_filtrados:
                 self.listbox_productos.delete(0, tk.END)
                 for producto in productos_filtrados:
-                    categoria = producto[4] if len(producto) > 4 and producto[4] else "Sin categoría"
-                    es_por_peso = producto[5] if len(producto) > 5 else False
-                    precio_usd = producto[2] if len(producto) > 2 else 0.0
-                    precio_por_kg = producto[6] if len(producto) > 6 else 0.0
-                    stock = producto[3] if len(producto) > 3 else 0
-                    unidad = producto[7] if len(producto) > 7 else 'unidad'
+                    # get_products_with_stock: id, nombre, precio, stock, categoria, es_por_peso, precio_por_kg, unidad
+                    # get_products: id, nombre, precio, stock, categoria_id, categoria, es_por_peso, precio_por_kg, unidad, codigo_barra, activo
+                    if len(producto) == 8:  # get_products_with_stock
+                        categoria = producto[4] if len(producto) > 4 and producto[4] else "Sin categoría"
+                        es_por_peso = producto[5] if len(producto) > 5 else False
+                        precio_usd = producto[2] if len(producto) > 2 else 0.0
+                        precio_por_kg = producto[6] if len(producto) > 6 else 0.0
+                        stock = producto[3] if len(producto) > 3 else 0
+                        unidad = producto[7] if len(producto) > 7 else 'unidad'
+                    else:  # get_products
+                        categoria = producto[5] if len(producto) > 5 and producto[5] else "Sin categoría"
+                        es_por_peso = producto[6] if len(producto) > 6 else False
+                        precio_usd = producto[2] if len(producto) > 2 else 0.0
+                        precio_por_kg = producto[7] if len(producto) > 7 else 0.0
+                        stock = producto[3] if len(producto) > 3 else 0
+                        unidad = producto[8] if len(producto) > 8 else 'unidad'
                     
                     if es_por_peso:
                         stock_formateado = self._formatear_stock_limpio(stock, True)
@@ -657,20 +686,28 @@ class CajeroModule:
         else:
             todos_productos = self.db_manager.get_products()
         
-        # Filtrar productos
+        # Filtrar productos (solo activos)
         productos_filtrados = []
         for prod in todos_productos:
+            # Verificar que el producto esté activo
+            # get_products_with_stock no tiene activo (ya filtrado), get_products sí
+            if len(prod) > 10:  # get_products tiene activo en índice 10
+                activo = prod[10] if len(prod) > 10 else 1
+                if activo == 0:  # Saltar productos inactivos
+                    continue
+            
             # Buscar por ID (convertir a string para comparación)
             if str(prod[0]) == texto:
                 productos_filtrados.append(prod)
             # Buscar por nombre
             elif texto_lower in prod[1].lower():
                 productos_filtrados.append(prod)
-            # Buscar por categoría
-            elif len(prod) > 4 and prod[4] and texto_lower in prod[4].lower():
+            # Buscar por categoría (índice 4 para get_products_with_stock, índice 5 para get_products)
+            categoria_idx = 4 if len(prod) == 8 else 5
+            if len(prod) > categoria_idx and prod[categoria_idx] and texto_lower in prod[categoria_idx].lower():
                 productos_filtrados.append(prod)
-            # Buscar por código de barras
-            elif len(prod) > 8 and prod[8] and texto in str(prod[8]):
+            # Buscar por código de barras (solo en get_products, índice 9)
+            if len(prod) > 9 and prod[9] and texto in str(prod[9]):
                 productos_filtrados.append(prod)
         
         # Limitar resultados si hay muchos
@@ -681,12 +718,21 @@ class CajeroModule:
         self.listbox_productos.delete(0, tk.END)
         if productos_filtrados:
             for producto in productos_filtrados:
-                categoria = producto[4] if len(producto) > 4 and producto[4] else "Sin categoría"
-                es_por_peso = producto[5] if len(producto) > 5 else False
-                precio_usd = producto[2] if len(producto) > 2 else 0.0
-                precio_por_kg = producto[6] if len(producto) > 6 else 0.0
-                stock = producto[3] if len(producto) > 3 else 0
-                unidad = producto[7] if len(producto) > 7 else 'unidad'
+                # Detectar estructura de datos
+                if len(producto) == 8:  # get_products_with_stock
+                    categoria = producto[4] if len(producto) > 4 and producto[4] else "Sin categoría"
+                    es_por_peso = producto[5] if len(producto) > 5 else False
+                    precio_usd = producto[2] if len(producto) > 2 else 0.0
+                    precio_por_kg = producto[6] if len(producto) > 6 else 0.0
+                    stock = producto[3] if len(producto) > 3 else 0
+                    unidad = producto[7] if len(producto) > 7 else 'unidad'
+                else:  # get_products
+                    categoria = producto[5] if len(producto) > 5 and producto[5] else "Sin categoría"
+                    es_por_peso = producto[6] if len(producto) > 6 else False
+                    precio_usd = producto[2] if len(producto) > 2 else 0.0
+                    precio_por_kg = producto[7] if len(producto) > 7 else 0.0
+                    stock = producto[3] if len(producto) > 3 else 0
+                    unidad = producto[8] if len(producto) > 8 else 'unidad'
                 
                 if es_por_peso:
                     stock_formateado = self._formatear_stock_limpio(stock, True)

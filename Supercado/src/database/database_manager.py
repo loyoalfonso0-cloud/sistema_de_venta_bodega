@@ -567,7 +567,7 @@ class DatabaseManager:
             raise Exception(f"Error al obtener producto: {e}")
     
     def search_products(self, search_term: str, limit: int = 8) -> List[Tuple[int, str, float, int, Optional[str], bool, float, str, Optional[str]]]:
-        """Busca productos por nombre, categoría, ID o código de barras"""
+        """Busca productos activos por nombre, categoría, ID o código de barras"""
         try:
             search_term_lower = search_term.lower()
             
@@ -577,16 +577,16 @@ class DatabaseManager:
                     SELECT p.id, p.nombre, p.precio, p.stock, c.nombre, p.es_por_peso, p.precio_por_kg, p.unidad_medida, p.codigo_barra
                     FROM productos p 
                     LEFT JOIN categorias c ON p.categoria_id = c.id
-                    WHERE p.id = ? AND p.stock > 0
+                    WHERE p.id = ? AND p.stock > 0 AND COALESCE(p.activo, 1) = 1
                 """, (int(search_term),))
             else:
-                # Buscar por nombre, categoría o código de barras
+                # Buscar por nombre, categoría o código de barras (solo productos activos)
                 self.cursor.execute("""
                     SELECT p.id, p.nombre, p.precio, p.stock, c.nombre, p.es_por_peso, p.precio_por_kg, p.unidad_medida, p.codigo_barra
                     FROM productos p 
                     LEFT JOIN categorias c ON p.categoria_id = c.id
                     WHERE (lower(p.nombre) LIKE ? OR lower(c.nombre) LIKE ? OR p.codigo_barra LIKE ?) 
-                    AND p.stock > 0
+                    AND p.stock > 0 AND COALESCE(p.activo, 1) = 1
                     ORDER BY p.nombre
                     LIMIT ?
                 """, (f'%{search_term_lower}%', f'%{search_term_lower}%', f'%{search_term}%', limit))
@@ -808,14 +808,14 @@ class DatabaseManager:
     
     # Métodos para códigos de barras
     def get_product_by_barcode(self, codigo_barra: str):
-        """Obtiene un producto por código de barras"""
+        """Obtiene un producto activo por código de barras"""
         try:
             self.cursor.execute("""
                 SELECT p.id, p.nombre, p.precio, p.stock, p.categoria_id, c.nombre, 
                        p.es_por_peso, p.precio_por_kg, p.unidad_medida, p.codigo_barra
                 FROM productos p 
                 LEFT JOIN categorias c ON p.categoria_id = c.id
-                WHERE p.codigo_barra = ?
+                WHERE p.codigo_barra = ? AND COALESCE(p.activo, 1) = 1
             """, (codigo_barra,))
             return self.cursor.fetchone()
         except sqlite3.Error as e:
