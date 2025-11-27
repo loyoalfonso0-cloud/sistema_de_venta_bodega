@@ -13,18 +13,18 @@ import os
 from pathlib import Path
 
 # Configuración de la aplicación
-APP_NAME = "Sistema de Gestión de Supermercado"
+APP_NAME = "bodega.py - Sistema de Gestión"
 APP_VERSION = "2.0.1"
 APP_AUTHOR = "Sistema de Supermercado"
 
-# Configuración de la ventana principal
-WINDOW_WIDTH = 1000
-WINDOW_HEIGHT = 650
-WINDOW_MIN_WIDTH = 900
-WINDOW_MIN_HEIGHT = 550
+# Configuración de la ventana principal (compacto para pantallas pequeñas)
+WINDOW_WIDTH = 900
+WINDOW_HEIGHT = 600
+WINDOW_MIN_WIDTH = 800
+WINDOW_MIN_HEIGHT = 500
 
-# Configuración de la barra lateral
-SIDEBAR_WIDTH = 200
+# Configuración de la barra lateral (más compacta)
+SIDEBAR_WIDTH = 180
 
 # Configuración de la base de datos
 DATABASE_NAME = "supermercado.db"
@@ -72,9 +72,9 @@ GRAPH_DPI = 300
 
 # Configuración de colores (tema claro - diseño profesional moderno)
 COLORS_LIGHT = {
-    'PRIMARY': "#6366F1",  # Indigo moderno
-    'PRIMARY_DARK': "#4F46E5",
-    'PRIMARY_LIGHT': "#818CF8",
+    'PRIMARY': "#007ACC",  # Azul Cursor claro
+    'PRIMARY_DARK': "#005A9E",
+    'PRIMARY_LIGHT': "#1E8AD6",
     'SECONDARY': "#8B5CF6",  # Violeta
     'SECONDARY_DARK': "#7C3AED",
     'SECONDARY_LIGHT': "#A78BFA",
@@ -90,11 +90,11 @@ COLORS_LIGHT = {
     'INFO': "#06B6D4",  # Cian
     'INFO_DARK': "#0891B2",
     'INFO_LIGHT': "#22D3EE",
-    'SIDEBAR': "#1E293B",  # Slate oscuro
-    'SIDEBAR_DARK': "#0F172A",
-    'SIDEBAR_LIGHT': "#334155",
-    'SIDEBAR_TEXT': "#F8FAFC",
-    'SIDEBAR_TEXT_SECONDARY': "#CBD5E1",
+    'SIDEBAR': "#F3F3F3",  # Gris claro estilo Cursor
+    'SIDEBAR_DARK': "#E8E8E8",
+    'SIDEBAR_LIGHT': "#F8F8F8",
+    'SIDEBAR_TEXT': "#333333",  # Texto oscuro estilo Cursor
+    'SIDEBAR_TEXT_SECONDARY': "#666666",
     'DARK_TEXT': "#1E293B",
     'BACKGROUND': "#F8FAFC",  # Slate muy claro
     'BACKGROUND_SECONDARY': "#F1F5F9",
@@ -104,10 +104,10 @@ COLORS_LIGHT = {
     'TEXT_PRIMARY': "#1E293B",
     'TEXT_SECONDARY': "#64748B",
     'TEXT_MUTED': "#94A3B8",
-    'BORDER': "#E2E8F0",
-    'BORDER_LIGHT': "#F1F5F9",
-    'HOVER': "#F8FAFC",
-    'ACTIVE': "#EEF2FF",
+    'BORDER': "#E0E0E0",  # Bordes estilo Cursor
+    'BORDER_LIGHT': "#F0F0F0",
+    'HOVER': "#F5F5F5",  # Hover estilo Cursor
+    'ACTIVE': "#E8F4FD",  # Activo estilo Cursor (azul claro)
     'GRADIENT_PRIMARY': "linear-gradient(135deg, #6366F1 0%, #8B5CF6 100%)",
     'GRADIENT_SECONDARY': "linear-gradient(135deg, #8B5CF6 0%, #EC4899 100%)",
     'GRADIENT_SUCCESS': "linear-gradient(135deg, #10B981 0%, #059669 100%)",
@@ -119,11 +119,11 @@ COLORS_LIGHT = {
     'SHADOW_XL': "0 20px 25px -5px rgba(0, 0, 0, 0.1), 0 10px 10px -5px rgba(0, 0, 0, 0.04)"
 }
 
-# Configuración de colores (tema oscuro - diseño profesional moderno)
+# Configuración de colores (tema oscuro estilo Cursor - diseño ultra moderno)
 COLORS_DARK = {
-    'PRIMARY': "#6366F1",  # Indigo moderno
-    'PRIMARY_DARK': "#4F46E5",
-    'PRIMARY_LIGHT': "#818CF8",
+    'PRIMARY': "#3B82F6",  # Azul Cursor
+    'PRIMARY_DARK': "#2563EB",
+    'PRIMARY_LIGHT': "#60A5FA",
     'SECONDARY': "#8B5CF6",  # Violeta
     'SECONDARY_DARK': "#7C3AED",
     'SECONDARY_LIGHT': "#A78BFA",
@@ -139,33 +139,33 @@ COLORS_DARK = {
     'INFO': "#06B6D4",  # Cian
     'INFO_DARK': "#0891B2",
     'INFO_LIGHT': "#22D3EE",
-    'SIDEBAR': "#0F172A",  # Slate muy oscuro
-    'SIDEBAR_DARK': "#020617",
-    'SIDEBAR_LIGHT': "#1E293B",
-    'SIDEBAR_TEXT': "#F8FAFC",
-    'SIDEBAR_TEXT_SECONDARY': "#CBD5E1",
-    'DARK_TEXT': "#F8FAFC",
-    'BACKGROUND': "#0F172A",  # Slate muy oscuro
-    'BACKGROUND_SECONDARY': "#1E293B",
-    'CARD_BACKGROUND': "#1E293B",
-    'CARD_BORDER': "#334155",
+    'SIDEBAR': "#1E1E1E",  # Gris muy oscuro estilo Cursor
+    'SIDEBAR_DARK': "#181818",
+    'SIDEBAR_LIGHT': "#252526",
+    'SIDEBAR_TEXT': "#CCCCCC",  # Texto claro estilo Cursor
+    'SIDEBAR_TEXT_SECONDARY': "#858585",
+    'DARK_TEXT': "#E5E5E5",
+    'BACKGROUND': "#1E1E1E",  # Fondo principal estilo Cursor
+    'BACKGROUND_SECONDARY': "#252526",
+    'CARD_BACKGROUND': "#252526",  # Cards estilo Cursor
+    'CARD_BORDER': "#3E3E42",
     'CARD_SHADOW': "#000000",
-    'TEXT_PRIMARY': "#F8FAFC",
-    'TEXT_SECONDARY': "#CBD5E1",
-    'TEXT_MUTED': "#94A3B8",
-    'BORDER': "#334155",
-    'BORDER_LIGHT': "#475569",
-    'HOVER': "#1E293B",
-    'ACTIVE': "#1E293B",
-    'GRADIENT_PRIMARY': "linear-gradient(135deg, #6366F1 0%, #8B5CF6 100%)",
+    'TEXT_PRIMARY': "#CCCCCC",  # Texto principal estilo Cursor
+    'TEXT_SECONDARY': "#858585",
+    'TEXT_MUTED': "#6A6A6A",
+    'BORDER': "#3E3E42",  # Bordes estilo Cursor
+    'BORDER_LIGHT': "#464647",
+    'HOVER': "#2A2D2E",  # Hover estilo Cursor
+    'ACTIVE': "#094771",  # Activo estilo Cursor (azul oscuro)
+    'GRADIENT_PRIMARY': "linear-gradient(135deg, #3B82F6 0%, #8B5CF6 100%)",
     'GRADIENT_SECONDARY': "linear-gradient(135deg, #8B5CF6 0%, #EC4899 100%)",
     'GRADIENT_SUCCESS': "linear-gradient(135deg, #10B981 0%, #059669 100%)",
     'GRADIENT_DANGER': "linear-gradient(135deg, #EF4444 0%, #DC2626 100%)",
-    'GRADIENT_SIDEBAR': "linear-gradient(180deg, #0F172A 0%, #020617 100%)",
-    'SHADOW_SM': "0 1px 2px 0 rgba(0, 0, 0, 0.3)",
-    'SHADOW_MD': "0 4px 6px -1px rgba(0, 0, 0, 0.4), 0 2px 4px -1px rgba(0, 0, 0, 0.3)",
-    'SHADOW_LG': "0 10px 15px -3px rgba(0, 0, 0, 0.4), 0 4px 6px -2px rgba(0, 0, 0, 0.3)",
-    'SHADOW_XL': "0 20px 25px -5px rgba(0, 0, 0, 0.4), 0 10px 10px -5px rgba(0, 0, 0, 0.3)"
+    'GRADIENT_SIDEBAR': "linear-gradient(180deg, #1E1E1E 0%, #181818 100%)",
+    'SHADOW_SM': "0 1px 2px 0 rgba(0, 0, 0, 0.5)",
+    'SHADOW_MD': "0 4px 6px -1px rgba(0, 0, 0, 0.6), 0 2px 4px -1px rgba(0, 0, 0, 0.5)",
+    'SHADOW_LG': "0 10px 15px -3px rgba(0, 0, 0, 0.6), 0 4px 6px -2px rgba(0, 0, 0, 0.5)",
+    'SHADOW_XL': "0 20px 25px -5px rgba(0, 0, 0, 0.6), 0 10px 10px -5px rgba(0, 0, 0, 0.5)"
 }
 
 # Configuración de fuentes (diseño profesional moderno - compacto)

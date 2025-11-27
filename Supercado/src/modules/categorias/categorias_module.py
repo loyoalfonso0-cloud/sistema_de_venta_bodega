@@ -329,10 +329,13 @@ class CategoriasModule:
         
         try:
             self.db_manager.delete_category(categoria_id)
-            DialogHelper.showinfo("Éxito", f"Categoría '{categoria_nombre}' eliminada correctamente.")
+            DialogHelper.showinfo("Éxito", f"✅ Categoría '{categoria_nombre}' eliminada correctamente.")
             self._cargar_categorias()
         except Exception as e:
-            DialogHelper.showerror("Error", f"No se pudo eliminar la categoría: {e}")
+            import traceback
+            error_detalle = traceback.format_exc()
+            print(f"Error detallado al eliminar categoría: {error_detalle}")
+            DialogHelper.showerror("Error", f"No se pudo eliminar la categoría: {str(e)}")
     
     def obtener_categoria_seleccionada(self):
         """Obtiene la categoría actualmente seleccionada"""

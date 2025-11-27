@@ -138,11 +138,14 @@ class DialogHelper:
             root.after(200, lambda: intentar_centrar(4))
     
     @staticmethod
-    def showinfo(title, message, parent=None):
+    def showinfo(title, message, parent=None, icon='info'):
         """Muestra un diálogo de información centrado con diseño profesional"""
         try:
             from ui.dialog import InfoDialog
-            dialog = InfoDialog(parent or tk._default_root, title, message, icon='info')
+            # Detectar si es un mensaje de éxito
+            if 'éxito' in message.lower() or 'exitosamente' in message.lower() or 'generada' in title.lower() or '✅' in message:
+                icon = 'success'
+            dialog = InfoDialog(parent or tk._default_root, title, message, icon=icon)
             return dialog.show()
         except Exception:
             # Fallback a messagebox estándar

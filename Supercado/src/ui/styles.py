@@ -27,7 +27,7 @@ class Estilos:
             root: La ventana principal de tkinter
         """
         self.root = root
-        self.colors = get_colors(False)
+        self.colors = get_colors(False)  # Tema claro estilo Cursor por defecto
         self._configurar_estilos()
     
 
@@ -454,54 +454,110 @@ class Estilos:
                   foreground=[('selected', 'white')])
     
     def _configurar_estilos_barra_lateral(self, style):
-        """Configura estilos para la barra lateral con diseño ultra profesional y moderno"""
-        # Frame de la barra lateral con gradiente y sombra
+        """Configura estilos para la barra lateral con diseño ultra moderno y profesional"""
+        # Frame de la barra lateral
         style.configure('Sidebar.TFrame', 
                        background=self.colors['SIDEBAR'], 
                        relief='flat')
-
-        # Logo empresarial
-        style.configure('LogoEmpresarial.TLabel', 
-                       background=self.colors['SIDEBAR_DARK'], 
+        
+        # Header moderno
+        style.configure('SidebarHeader.TFrame', 
+                       background=self.colors['SIDEBAR'], 
+                       relief='flat')
+        
+        # Logo moderno estilo Cursor (compacto)
+        style.configure('LogoModerno.TLabel', 
+                       background=self.colors['SIDEBAR'], 
                        foreground=self.colors['PRIMARY'], 
-                       font=FONTS['SIDEBAR_LOGO'])
+                       font=('Segoe UI', 24))
         
-        # Título empresarial
-        style.configure('TituloEmpresarial.TLabel', 
-                       background=self.colors['SIDEBAR_DARK'], 
-                       foreground='white', 
-                       font=FONTS['SIDEBAR_TITLE'])
+        # Título moderno estilo Cursor (compacto)
+        style.configure('TituloModerno.TLabel', 
+                       background=self.colors['SIDEBAR'], 
+                       foreground=self.colors['SIDEBAR_TEXT'], 
+                       font=('Segoe UI', 12, 'bold'))
         
-        # Subtítulo empresarial
-        style.configure('SubtituloEmpresarial.TLabel', 
-                       background=self.colors['SIDEBAR_DARK'], 
+        # Subtítulo moderno estilo Cursor (compacto)
+        style.configure('SubtituloModerno.TLabel', 
+                       background=self.colors['SIDEBAR'], 
                        foreground=self.colors['SIDEBAR_TEXT_SECONDARY'], 
-                       font=FONTS['SECONDARY'])
+                       font=('Segoe UI', 8))
         
-        # Separador empresarial
-        style.configure('SeparatorEmpresarial.TFrame', 
+        # Separador moderno
+        style.configure('SeparatorModerno.TFrame', 
                        background=self.colors['SIDEBAR_LIGHT'], 
                        relief='flat', 
                        borderwidth=0, 
                        height=1)
         
-        # Footer empresarial
-        style.configure('FooterEmpresarial.TLabel', 
-                       background=self.colors['SIDEBAR_DARK'], 
+        # Título de navegación
+        style.configure('NavTitle.TLabel', 
+                       background=self.colors['SIDEBAR'], 
                        foreground=self.colors['SIDEBAR_TEXT_SECONDARY'], 
-                       font=FONTS['SECONDARY'])
+                       font=('Segoe UI', 8, 'bold'),
+                       padding=(0, 0, 0, 0))
         
-        # Status empresarial
-        style.configure('StatusEmpresarial.TLabel', 
-                       background=self.colors['SIDEBAR_DARK'], 
-                       foreground=self.colors['SUCCESS'], 
-                       font=FONTS['SECONDARY'])
+        # Footer moderno
+        style.configure('SidebarFooter.TFrame', 
+                       background=self.colors['SIDEBAR'], 
+                       relief='flat')
         
-        # Status dot empresarial
-        style.configure('StatusDotEmpresarial.TLabel', 
-                       background=self.colors['SIDEBAR_DARK'], 
+        style.configure('FooterModerno.TLabel', 
+                       background=self.colors['SIDEBAR'], 
+                       foreground=self.colors['SIDEBAR_TEXT_SECONDARY'], 
+                       font=('Segoe UI', 8))
+        
+        # Status moderno
+        style.configure('StatusModerno.TLabel', 
+                       background=self.colors['SIDEBAR'], 
                        foreground=self.colors['SUCCESS'], 
-                       font=FONTS['ICON'])
+                       font=('Segoe UI', 9))
+        
+        # Status dot moderno
+        style.configure('StatusDotModerno.TLabel', 
+                       background=self.colors['SIDEBAR'], 
+                       foreground=self.colors['SUCCESS'], 
+                       font=('Segoe UI', 10))
+        
+        # Botones de menú estilo Cursor (compactos)
+        style.configure('MenuModerno.TButton',
+                       font=('Segoe UI', 9),
+                       foreground=self.colors['SIDEBAR_TEXT'],
+                       background=self.colors['SIDEBAR'],
+                       borderwidth=0,
+                       anchor='w',
+                       padding=(12, 8),
+                       relief='flat')
+        style.map('MenuModerno.TButton',
+                  background=[('active', self.colors['HOVER']),
+                              ('pressed', self.colors['HOVER'])],
+                  foreground=[('active', self.colors['SIDEBAR_TEXT']),
+                              ('pressed', self.colors['SIDEBAR_TEXT'])])
+        
+        # Botón hover estilo Cursor (compacto)
+        style.configure('MenuModernoHover.TButton',
+                       font=('Segoe UI', 9),
+                       foreground=self.colors['SIDEBAR_TEXT'],
+                       background=self.colors['HOVER'],
+                       borderwidth=0,
+                       anchor='w',
+                       padding=(12, 8),
+                       relief='flat')
+        
+        # Botón activo estilo Cursor (compacto)
+        style.configure('MenuModernoActivo.TButton',
+                       font=('Segoe UI', 9),
+                       foreground='white',
+                       background=self.colors['ACTIVE'],
+                       borderwidth=0,
+                       anchor='w',
+                       padding=(12, 8),
+                       relief='flat')
+        style.map('MenuModernoActivo.TButton',
+                  background=[('active', self.colors['ACTIVE']),
+                              ('pressed', self.colors['ACTIVE'])],
+                  foreground=[('active', 'white'),
+                              ('pressed', 'white')])
     
     def _configurar_estilos_barra_superior(self, style):
         """Configura estilos para la barra superior con diseño moderno"""

@@ -1372,10 +1372,14 @@ class CajeroModule:
                             producto[8]   # codigo_barra
                         )
             
-            DialogHelper.showinfo("Factura Generada", 
-                f"Factura guardada exitosamente\n"
-                f"ID: {factura_id}\n"
-                f"Total: Bs {total_bs:.2f}")
+            # Mensaje de éxito moderno
+            mensaje = (
+                f"✅ Factura guardada exitosamente\n\n"
+                f"📄 ID de Factura: {factura_id}\n"
+                f"💰 Total: Bs {total_bs:.2f}\n\n"
+                f"Los productos han sido descontados del inventario."
+            )
+            DialogHelper.showinfo("Factura Generada", mensaje)
             
             # Limpiar carrito y actualizar interfaz
             self.sistema.limpiar_carrito()
@@ -1386,8 +1390,10 @@ class CajeroModule:
                 self.entry_buscar.focus_set()
                 
         except Exception as e:
-            DialogHelper.showerror("Error", f"No se pudo guardar la factura: {e}")
-            print(f"Error detallado al generar factura: {e}")
+            import traceback
+            error_detalle = traceback.format_exc()
+            print(f"Error detallado al generar factura: {error_detalle}")
+            DialogHelper.showerror("Error", f"No se pudo guardar la factura: {str(e)}")
     
     def _mostrar_vista_previa(self):
         """Muestra una vista previa de la factura"""

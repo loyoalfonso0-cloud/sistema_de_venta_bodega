@@ -453,10 +453,13 @@ class ProductosModule:
         
         try:
             self.db_manager.delete_product(producto_id)
-            DialogHelper.showinfo("Éxito", f"Producto '{producto_nombre}' eliminado correctamente.")
+            DialogHelper.showinfo("Éxito", f"✅ Producto '{producto_nombre}' eliminado correctamente.")
             self._cargar_productos()
         except Exception as e:
-            DialogHelper.showerror("Error", f"No se pudo eliminar el producto: {e}")
+            import traceback
+            error_detalle = traceback.format_exc()
+            print(f"Error detallado al eliminar producto: {error_detalle}")
+            DialogHelper.showerror("Error", f"No se pudo eliminar el producto: {str(e)}")
 
     # --- Otras funciones del módulo (sin cambios) ---
     def obtener_producto_seleccionado(self):

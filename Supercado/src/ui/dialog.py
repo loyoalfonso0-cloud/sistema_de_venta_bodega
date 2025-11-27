@@ -63,7 +63,7 @@ class ProfessionalDialog:
     
     def _crear_header(self, title):
         """Crea el header del diálogo"""
-        header = tk.Frame(self.main_frame, bg='#f8f9fa', height=50)
+        header = tk.Frame(self.main_frame, bg='#F8F9FA', height=56)
         header.pack(fill='x', padx=0, pady=0)
         header.pack_propagate(False)
         
@@ -71,22 +71,22 @@ class ProfessionalDialog:
         title_label = tk.Label(
             header,
             text=title,
-            font=('Segoe UI', 14, 'bold'),
-            bg='#f8f9fa',
-            fg='#212529',
+            font=('Segoe UI', 15, 'bold'),
+            bg='#F8F9FA',
+            fg='#1E293B',
             anchor='w'
         )
-        title_label.pack(side='left', padx=20, pady=14)
+        title_label.pack(side='left', padx=24, pady=18)
         
         # Botón cerrar
         close_btn = tk.Button(
             header,
             text='✕',
-            font=('Inter', 14),
-            bg='#f8f9fa',
-            fg='#6c757d',
-            activebackground='#e9ecef',
-            activeforeground='#dc3545',
+            font=('Segoe UI', 16),
+            bg='#F8F9FA',
+            fg='#64748B',
+            activebackground='#E2E8F0',
+            activeforeground='#EF4444',
             borderwidth=0,
             relief='flat',
             cursor='hand2',
@@ -94,10 +94,10 @@ class ProfessionalDialog:
             width=3,
             height=1
         )
-        close_btn.pack(side='right', padx=12, pady=12)
+        close_btn.pack(side='right', padx=16, pady=16)
         
         # Separador
-        separator = tk.Frame(self.main_frame, bg='#dee2e6', height=1)
+        separator = tk.Frame(self.main_frame, bg='#E2E8F0', height=1)
         separator.pack(fill='x')
     
     def _crear_botones(self, buttons):
@@ -112,14 +112,14 @@ class ProfessionalDialog:
             self.button_frame.pack(fill='x', padx=24, pady=(0, 24))
         
         # Separador antes de los botones
-        separator = tk.Frame(self.button_frame, bg='#dee2e6', height=1)
-        separator.pack(fill='x', pady=(0, 12))
+        separator = tk.Frame(self.button_frame, bg='#E2E8F0', height=1)
+        separator.pack(fill='x', pady=(0, 16))
         
         # Frame para botones
         btn_container = ttk.Frame(self.button_frame, style='Card.TFrame')
         btn_container.pack(fill='x')
         
-        # Botones alineados a la derecha
+        # Botones alineados a la derecha con mejor espaciado
         for i, (text, command, style_name) in enumerate(buttons):
             if style_name == 'primary':
                 btn_style = 'Primary.TButton'
@@ -135,18 +135,22 @@ class ProfessionalDialog:
                 text=text,
                 command=command,
                 style=btn_style,
-                width=12
+                width=14
             )
-            btn.pack(side='right', padx=(8, 0) if i > 0 else (0, 0))
+            btn.pack(side='right', padx=(10, 0) if i > 0 else (0, 0))
     
     def _cerrar(self):
         """Cierra el diálogo"""
+        if self.result is None:
+            # Si se cierra sin seleccionar, retornar False por defecto
+            self.result = False
         self.dialog.destroy()
     
     def show(self):
         """Muestra el diálogo y espera respuesta"""
         self.dialog.wait_window()
-        return self.result
+        # Si no hay resultado (se cerró la ventana), retornar False
+        return self.result if self.result is not None else False
 
 
 class FormDialog(ProfessionalDialog):
@@ -255,7 +259,7 @@ class FormDialog(ProfessionalDialog):
 
 class ConfirmDialog(ProfessionalDialog):
     """
-    Diálogo de confirmación con diseño profesional.
+    Diálogo de confirmación con diseño profesional moderno.
     """
     
     def __init__(self, parent, title, message, icon='question'):
@@ -268,45 +272,72 @@ class ConfirmDialog(ProfessionalDialog):
             message: Mensaje a mostrar
             icon: Tipo de icono ('question', 'warning', 'error', 'info')
         """
-        super().__init__(parent, title, width=450, height=200, resizable=False)
+        # Calcular altura dinámica según el mensaje
+        lineas = len(message.split('\n'))
+        altura_base = 240
+        altura_extra = max(0, (lineas - 2) * 20)
+        altura = altura_base + altura_extra
+        
+        super().__init__(parent, title, width=480, height=altura, resizable=False)
         
         # Frame de contenido del mensaje
         msg_frame = ttk.Frame(self.content_frame, style='Card.TFrame')
-        msg_frame.pack(fill='both', expand=True, pady=20)
+        msg_frame.pack(fill='both', expand=True, pady=16)
         
-        # Icono
-        icon_text = {
-            'question': '❓',
-            'warning': '⚠️',
-            'error': '❌',
-            'info': 'ℹ️'
-        }.get(icon, '❓')
+        # Contenedor del icono con fondo circular (solo para warning/error)
+        if icon in ['warning', 'error']:
+            icon_color = '#F59E0B' if icon == 'warning' else '#EF4444'
+            icon_container = tk.Frame(
+                msg_frame,
+                bg=icon_color,
+                width=70,
+                height=70,
+                relief='flat'
+            )
+            icon_container.pack(pady=(0, 16))
+            icon_container.pack_propagate(False)
+            
+            icon_text = '⚠' if icon == 'warning' else '✕'
+            icon_label = tk.Label(
+                icon_container,
+                text=icon_text,
+                font=('Segoe UI', 40, 'bold'),
+                bg=icon_color,
+                fg='#ffffff'
+            )
+            icon_label.pack(expand=True)
+        else:
+            # Icono normal para question/info
+            icon_text = {
+                'question': '❓',
+                'info': 'ℹ️'
+            }.get(icon, '❓')
+            
+            icon_label = tk.Label(
+                msg_frame,
+                text=icon_text,
+                font=('Segoe UI', 36),
+                bg='#ffffff',
+                fg='#3B82F6' if icon == 'question' else '#495057'
+            )
+            icon_label.pack(pady=(0, 16))
         
-        icon_label = tk.Label(
-            msg_frame,
-            text=icon_text,
-            font=('Segoe UI', 28),
-            bg='#ffffff',
-            fg='#495057'
-        )
-        icon_label.pack(pady=(0, 12))
-        
-        # Mensaje
+        # Mensaje con mejor formato
         msg_label = tk.Label(
             msg_frame,
             text=message,
-            font=('Segoe UI', 10),
+            font=('Segoe UI', 11),
             bg='#ffffff',
-            fg='#212529',
-            wraplength=350,
+            fg='#1E293B',
+            wraplength=400,
             justify='center'
         )
-        msg_label.pack()
+        msg_label.pack(pady=(0, 8))
         
-        # Botones
+        # Botones con mejor diseño
         self._crear_botones([
-            ('No', self._no, 'secondary'),
-            ('Sí', self._si, 'primary')
+            ('Cancelar', self._no, 'secondary'),
+            ('Confirmar', self._si, 'primary')
         ])
     
     def _si(self):
@@ -322,7 +353,7 @@ class ConfirmDialog(ProfessionalDialog):
 
 class InfoDialog(ProfessionalDialog):
     """
-    Diálogo de información con diseño profesional.
+    Diálogo de información con diseño profesional moderno.
     """
     
     def __init__(self, parent, title, message, icon='info'):
@@ -335,45 +366,107 @@ class InfoDialog(ProfessionalDialog):
             message: Mensaje a mostrar
             icon: Tipo de icono ('info', 'success', 'warning', 'error')
         """
-        super().__init__(parent, title, width=400, height=180, resizable=False)
+        # Ajustar tamaño según el tipo de icono
+        if icon == 'success':
+            width, height = 450, 220
+        else:
+            width, height = 400, 180
+            
+        super().__init__(parent, title, width=width, height=height, resizable=False)
+        
+        # Configurar colores según el tipo
+        self.icon_type = icon
+        self._configurar_colores()
         
         # Frame de contenido del mensaje
         msg_frame = ttk.Frame(self.content_frame, style='Card.TFrame')
         msg_frame.pack(fill='both', expand=True, pady=20)
         
-        # Icono
-        icon_text = {
-            'info': 'ℹ️',
-            'success': '✅',
-            'warning': '⚠️',
-            'error': '❌'
-        }.get(icon, 'ℹ️')
+        # Contenedor del icono con fondo circular (solo para success)
+        if icon == 'success':
+            icon_container = tk.Frame(
+                msg_frame,
+                bg='#10B981',
+                width=80,
+                height=80,
+                relief='flat'
+            )
+            icon_container.pack(pady=(0, 16))
+            icon_container.pack_propagate(False)
+            
+            # Icono de éxito grande
+            icon_label = tk.Label(
+                icon_container,
+                text='✓',
+                font=('Segoe UI', 48, 'bold'),
+                bg='#10B981',
+                fg='#ffffff'
+            )
+            icon_label.pack(expand=True)
+        else:
+            # Iconos normales
+            icon_text = {
+                'info': 'ℹ️',
+                'warning': '⚠️',
+                'error': '❌'
+            }.get(icon, 'ℹ️')
+            
+            icon_label = tk.Label(
+                msg_frame,
+                text=icon_text,
+                font=('Segoe UI', 32),
+                bg='#ffffff',
+                fg=self.icon_color
+            )
+            icon_label.pack(pady=(0, 12))
         
-        icon_label = tk.Label(
-            msg_frame,
-            text=icon_text,
-            font=('Segoe UI', 28),
-            bg='#ffffff',
-            fg='#495057'
-        )
-        icon_label.pack(pady=(0, 12))
+        # Título del mensaje (solo para success)
+        if icon == 'success':
+            title_label = tk.Label(
+                msg_frame,
+                text=title,
+                font=('Segoe UI', 16, 'bold'),
+                bg='#ffffff',
+                fg='#1E293B'
+            )
+            title_label.pack(pady=(0, 8))
         
         # Mensaje
         msg_label = tk.Label(
             msg_frame,
             text=message,
-            font=('Segoe UI', 10),
+            font=('Segoe UI', 11) if icon == 'success' else ('Segoe UI', 10),
             bg='#ffffff',
-            fg='#212529',
-            wraplength=330,
+            fg='#64748B' if icon == 'success' else '#212529',
+            wraplength=380 if icon == 'success' else 330,
             justify='center'
         )
         msg_label.pack()
         
-        # Botón OK
+        # Botón OK con estilo mejorado
         self._crear_botones([
             ('OK', self._ok, 'primary')
         ])
+        
+        # Auto-cerrar después de 2 segundos si es un mensaje de éxito
+        if icon == 'success':
+            self.dialog.after(2000, self._cerrar_automatico)
+    
+    def _configurar_colores(self):
+        """Configura los colores según el tipo de icono"""
+        color_map = {
+            'success': '#10B981',
+            'info': '#3B82F6',
+            'warning': '#F59E0B',
+            'error': '#EF4444'
+        }
+        self.icon_color = color_map.get(self.icon_type, '#495057')
+    
+    def _cerrar_automatico(self):
+        """Cierra el diálogo automáticamente después de 2 segundos"""
+        if self.dialog.winfo_exists():
+            self.result = 'ok'
+            self._cerrar()
     
     def _ok(self):
         """Cierra el diálogo"""

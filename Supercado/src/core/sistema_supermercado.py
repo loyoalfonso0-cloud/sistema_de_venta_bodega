@@ -127,120 +127,141 @@ class SistemaSupermercado:
         self._crear_footer_sidebar()
     
     def _crear_header_sidebar(self):
-        """Crea el header de la barra lateral"""
+        """Crea el header de la barra lateral con diseño estilo Cursor (compacto)"""
         header_frame = ttk.Frame(self.sidebar, style='SidebarHeader.TFrame')
         header_frame.pack(fill='x', padx=0, pady=0)
         
-        # Logo container
-        logo_container = ttk.Frame(header_frame, style='SidebarHeader.TFrame')
-        logo_container.pack(fill='x', padx=16, pady=18)
+        # Contenedor principal del header (más compacto)
+        header_content = ttk.Frame(header_frame, style='SidebarHeader.TFrame')
+        header_content.pack(fill='x', padx=14, pady=14)
         
-        # Logo
-        logo_label = ttk.Label(logo_container, text="🏢", style='LogoEmpresarial.TLabel')
-        logo_label.pack(side='left', padx=(0, 12))
+        # Logo y título en contenedor horizontal
+        logo_title_frame = ttk.Frame(header_content, style='SidebarHeader.TFrame')
+        logo_title_frame.pack(fill='x')
         
-        # Título container
-        titulo_container = ttk.Frame(logo_container, style='SidebarHeader.TFrame')
-        titulo_container.pack(side='left', fill='y')
+        # Logo estilo Cursor (compacto)
+        logo_label = ttk.Label(logo_title_frame, text="📦", style='LogoModerno.TLabel')
+        logo_label.pack(side='left', padx=(0, 10))
         
-        titulo_label = ttk.Label(titulo_container, text="SUPERMERCADO", style='TituloEmpresarial.TLabel')
-        titulo_label.pack(side='top')
+        # Título y subtítulo
+        title_frame = ttk.Frame(logo_title_frame, style='SidebarHeader.TFrame')
+        title_frame.pack(side='left', fill='y')
         
-
+        titulo_label = ttk.Label(title_frame, text="bodega.py", style='TituloModerno.TLabel')
+        titulo_label.pack(side='top', anchor='w')
         
-        # Separador
-        separator_frame = ttk.Frame(self.sidebar, style='SeparatorEmpresarial.TFrame')
-        separator_frame.pack(fill='x', padx=16, pady=12)
+        subtitulo_label = ttk.Label(title_frame, text="Sistema de Gestión", style='SubtituloModerno.TLabel')
+        subtitulo_label.pack(side='top', anchor='w', pady=(0, 0))
+        
+        # Separador estilo Cursor
+        separator_frame = ttk.Frame(self.sidebar, style='SeparatorModerno.TFrame')
+        separator_frame.pack(fill='x', padx=14, pady=(0, 4))
     
     def _crear_navegacion_sidebar(self):
-        """Crea la navegación de la barra lateral"""
+        """Crea la navegación de la barra lateral con diseño estilo Cursor (compacta)"""
         nav_frame = ttk.Frame(self.sidebar, style='Sidebar.TFrame')
-        nav_frame.pack(fill='both', expand=True, padx=12, pady=16)
+        nav_frame.pack(fill='both', expand=True, padx=10, pady=4)
         
-        # Botones de menú con iconos mejorados
-        self._crear_boton_menu_empresarial(nav_frame, "Cajero", "💵", 
-                                          lambda: self.cambiar_modulo(MODULES['CAJERO']), "cajero")
-        self._crear_boton_menu_empresarial(nav_frame, "Productos", "📦", 
-                                          lambda: self.cambiar_modulo(MODULES['PRODUCTOS']), "productos")
-        self._crear_boton_menu_empresarial(nav_frame, "Categorías", "📁", 
-                                          lambda: self.cambiar_modulo(MODULES['CATEGORIAS']), "categorias")
-        self._crear_boton_menu_empresarial(nav_frame, "Inventario", "📋", 
-                                          lambda: self.cambiar_modulo(MODULES['INVENTARIO']), "inventario")
-        self._crear_boton_menu_empresarial(nav_frame, "Facturas", "🧾", 
-                                          lambda: self.cambiar_modulo('FACTURAS'), "facturas")
+        # Título de sección de navegación (más sutil estilo Cursor)
+        nav_title = ttk.Label(nav_frame, text="EXPLORADOR", style='NavTitle.TLabel')
+        nav_title.pack(fill='x', pady=(0, 6))
+        
+        # Botones de menú con diseño estilo Cursor (compactos)
+        self._crear_boton_menu_moderno(nav_frame, "Cajero", "💵", 
+                                      lambda: self.cambiar_modulo(MODULES['CAJERO']), "cajero")
+        self._crear_boton_menu_moderno(nav_frame, "Productos", "📦", 
+                                      lambda: self.cambiar_modulo(MODULES['PRODUCTOS']), "productos")
+        self._crear_boton_menu_moderno(nav_frame, "Categorías", "📁", 
+                                      lambda: self.cambiar_modulo(MODULES['CATEGORIAS']), "categorias")
+        self._crear_boton_menu_moderno(nav_frame, "Inventario", "📋", 
+                                      lambda: self.cambiar_modulo(MODULES['INVENTARIO']), "inventario")
+        self._crear_boton_menu_moderno(nav_frame, "Facturas", "🧾", 
+                                      lambda: self.cambiar_modulo('FACTURAS'), "facturas")
     
     def _crear_footer_sidebar(self):
-        """Crea el footer de la barra lateral"""
+        """Crea el footer de la barra lateral con diseño moderno"""
         footer_frame = ttk.Frame(self.sidebar, style='SidebarFooter.TFrame')
-        footer_frame.pack(fill='x', padx=16, pady=16)
+        footer_frame.pack(fill='x', side='bottom', padx=20, pady=20)
         
         # Separador antes del footer
-        ttk.Frame(footer_frame, style='SeparatorEmpresarial.TFrame').pack(fill='x', pady=(0, 12))
+        separator = ttk.Frame(self.sidebar, style='SeparatorModerno.TFrame')
+        separator.pack(fill='x', side='bottom', padx=20, pady=(0, 16))
         
-        # Información corporativa
+        # Información del sistema
         info_frame = ttk.Frame(footer_frame, style='SidebarFooter.TFrame')
         info_frame.pack(fill='x')
         
-
+        version_label = ttk.Label(info_frame, text="v2.0.1", style='FooterModerno.TLabel')
+        version_label.pack(side='top', anchor='w', pady=(0, 4))
+        
+        status_frame = ttk.Frame(info_frame, style='SidebarFooter.TFrame')
+        status_frame.pack(fill='x')
+        
+        status_dot = ttk.Label(status_frame, text="●", style='StatusDotModerno.TLabel')
+        status_dot.pack(side='left', padx=(0, 6))
+        
+        status_text = ttk.Label(status_frame, text="Sistema Activo", style='StatusModerno.TLabel')
+        status_text.pack(side='left')
     
-    def _crear_boton_menu_empresarial(self, parent, texto, icono, comando, modulo_id):
-        """Crea un botón de menú con estilo empresarial"""
-        button_frame = ttk.Frame(parent, style='Sidebar.TFrame')
-        button_frame.pack(fill='x', pady=2)
+    def _crear_boton_menu_moderno(self, parent, texto, icono, comando, modulo_id):
+        """Crea un botón de menú con diseño estilo Cursor (compacto)"""
+        # Frame contenedor con padding más compacto
+        button_container = ttk.Frame(parent, style='Sidebar.TFrame')
+        button_container.pack(fill='x', pady=1)
         
-        btn = ttk.Button(button_frame, text=f" {icono}  {texto}", 
-                        style='MenuEmpresarial.TButton', 
-                        command=lambda: self._activar_modulo_empresarial(comando, modulo_id))
+        # Frame interno para el botón
+        button_frame = ttk.Frame(button_container, style='Sidebar.TFrame')
+        button_frame.pack(fill='x')
         
-        btn.pack(fill='x', ipady=10, ipadx=14)
+        # Botón estilo Cursor (compacto para pantalla pequeña)
+        btn = ttk.Button(button_frame, 
+                        text=f"{icono}  {texto}", 
+                        style='MenuModerno.TButton', 
+                        command=lambda: self._activar_modulo_moderno(comando, modulo_id))
+        btn.pack(fill='x', ipady=8, ipadx=12)
         
         # Guardar referencia para animaciones
-        if not hasattr(self, 'botones_menu_empresarial'):
-            self.botones_menu_empresarial = {}
-        self.botones_menu_empresarial[modulo_id] = btn
+        if not hasattr(self, 'botones_menu_moderno'):
+            self.botones_menu_moderno = {}
+        self.botones_menu_moderno[modulo_id] = btn
         
         # Configurar eventos de hover
-        btn.bind('<Enter>', lambda e, b=btn: self._animar_hover_entrada_empresarial(b))
-        btn.bind('<Leave>', lambda e, b=btn: self._animar_hover_salida_empresarial(b))
+        btn.bind('<Enter>', lambda e, b=btn, m=modulo_id: self._animar_hover_entrada_moderno(b, m))
+        btn.bind('<Leave>', lambda e, b=btn, m=modulo_id: self._animar_hover_salida_moderno(b, m))
     
-    def _activar_modulo_empresarial(self, comando, modulo_id):
-        """Activa un módulo empresarial"""
+    def _activar_modulo_moderno(self, comando, modulo_id):
+        """Activa un módulo con estilo moderno"""
         # Desactivar todos los botones
-        for btn_id, btn in self.botones_menu_empresarial.items():
-            btn.configure(style='MenuEmpresarial.TButton')
+        for btn_id, btn in self.botones_menu_moderno.items():
+            btn.configure(style='MenuModerno.TButton')
         
         # Activar el botón seleccionado
-        if modulo_id in self.botones_menu_empresarial:
-            self.botones_menu_empresarial[modulo_id].configure(style='MenuEmpresarialActivo.TButton')
+        if modulo_id in self.botones_menu_moderno:
+            self.botones_menu_moderno[modulo_id].configure(style='MenuModernoActivo.TButton')
         
         # Ejecutar el comando
         comando()
     
-    def _animar_hover_entrada_empresarial(self, boton):
+    def _animar_hover_entrada_moderno(self, boton, modulo_id):
         """Animación al entrar el mouse sobre el botón"""
-        boton.configure(style='MenuEmpresarialHover.TButton')
-        
-        def escalar_empresarial():
-            try:
-                boton.configure(style='MenuEmpresarialHover.TButton')
-            except:
-                pass
-        
-        self.root.after(150, escalar_empresarial)
+        # Solo cambiar si no está activo
+        if boton.cget('style') != 'MenuModernoActivo.TButton':
+            boton.configure(style='MenuModernoHover.TButton')
     
-    def _animar_hover_salida_empresarial(self, boton):
+    def _animar_hover_salida_moderno(self, boton, modulo_id):
         """Animación al salir el mouse del botón"""
-        if boton.cget('style') != 'MenuEmpresarialActivo.TButton':
-            boton.configure(style='MenuEmpresarial.TButton')
+        # Solo cambiar si no está activo
+        if boton.cget('style') != 'MenuModernoActivo.TButton':
+            boton.configure(style='MenuModerno.TButton')
     
     def _crear_barra_superior(self):
-        """Crea la barra superior"""
-        self.topbar = ttk.Frame(self.main_frame, height=50, style='Topbar.TFrame')
+        """Crea la barra superior (compacta)"""
+        self.topbar = ttk.Frame(self.main_frame, height=42, style='Topbar.TFrame')
         self.topbar.grid(row=0, column=1, sticky='nsew')
         self.topbar.grid_propagate(False)
         
         topbar_content = ttk.Frame(self.topbar, style='Topbar.TFrame')
-        topbar_content.pack(fill='both', expand=True, padx=20, pady=6)
+        topbar_content.pack(fill='both', expand=True, padx=16, pady=4)
         
         # Botón toggle menú
         self.btn_toggle_menu = ttk.Button(topbar_content, text="☰",
@@ -264,9 +285,9 @@ class SistemaSupermercado:
         self.toolbar = ttk.Frame(self.content, style='TFrame')
         self.toolbar.grid(row=0, column=0, sticky='nsew', pady=(0, 14))
         
-        # Título de sección
-        self.section_title = ttk.Label(self.toolbar, text="Sistema de Gestión", style='Titulo.TLabel')
-        self.section_title.pack(side='left', padx=(0, 12))
+        # Título de sección estilo Cursor (compacto)
+        self.section_title = ttk.Label(self.toolbar, text="bodega.py", style='Titulo.TLabel')
+        self.section_title.pack(side='left', padx=(0, 10))
         
         # Área dinámica
         self.area_dinamica = ttk.Frame(self.content, style='TFrame')
