@@ -16,6 +16,8 @@ import webbrowser
 from datetime import datetime
 from typing import Optional, List, Dict, Any
 from tkinter import messagebox, filedialog
+# messagebox se mantiene para uso interno de DialogHelper
+import tkinter as tk
 from config.config import (
     PRINT_ENCODING, PRINT_FALLBACK_ENCODING, 
     INVOICE_FILE_PREFIX, INVOICE_FILE_EXTENSIONS,
@@ -51,6 +53,134 @@ if platform.system() == "Windows":
         PYWIN32_AVAILABLE = False
         print("ADVERTENCIA: Módulo pywin32 no encontrado. La impresión directa en Windows no estará disponible.")
         print("Para habilitar la impresión directa en Windows, instale pywin32: pip install pywin32")
+
+class DialogHelper:
+    """Clase para manejar diálogos centrados"""
+    
+    @staticmethod
+    def centrar_ventana(ventana, parent=None):
+        """
+        Centra una ventana Toplevel en la pantalla o relativa a su padre.
+        
+        Args:
+            ventana: Ventana Toplevel a centrar
+            parent: Ventana padre (opcional, si se proporciona centra relativo a ella)
+        """
+        try:
+            ventana.update_idletasks()
+            
+            if parent:
+                # Centrar relativo a la ventana padre
+                parent_x = parent.winfo_x()
+                parent_y = parent.winfo_y()
+                parent_width = parent.winfo_width()
+                parent_height = parent.winfo_height()
+                
+                ventana_width = ventana.winfo_width()
+                ventana_height = ventana.winfo_height()
+                
+                x = parent_x + (parent_width // 2) - (ventana_width // 2)
+                y = parent_y + (parent_height // 2) - (ventana_height // 2)
+            else:
+                # Centrar en la pantalla
+                screen_width = ventana.winfo_screenwidth()
+                screen_height = ventana.winfo_screenheight()
+                
+                ventana_width = ventana.winfo_width()
+                ventana_height = ventana.winfo_height()
+                
+                # Si las dimensiones son inválidas, usar las requeridas
+                if ventana_width <= 1 or ventana_height <= 1:
+                    ventana_width = ventana.winfo_reqwidth()
+                    ventana_height = ventana.winfo_reqheight()
+                
+                x = (screen_width // 2) - (ventana_width // 2)
+                y = (screen_height // 2) - (ventana_height // 2)
+            
+            ventana.geometry(f"+{x}+{y}")
+        except Exception:
+            pass
+    
+    @staticmethod
+    def _centrar_dialogo_messagebox(parent=None):
+        """
+        Intenta centrar un diálogo messagebox después de que se muestre.
+        Usa múltiples intentos para asegurar que funcione.
+        """
+        def intentar_centrar(intento=0):
+            try:
+                root = parent if parent else tk._default_root
+                if root is None:
+                    return
+                
+                # Buscar todas las ventanas Toplevel
+                for widget in root.winfo_children():
+                    if isinstance(widget, tk.Toplevel):
+                        # Verificar si es un diálogo messagebox (tiene título típico)
+                        titulo = widget.title()
+                        if titulo and widget.winfo_viewable():
+                            DialogHelper.centrar_ventana(widget, parent)
+                            return
+                
+                # Si no se encontró, intentar de nuevo
+                if intento < 5:
+                    root.after(50, lambda: intentar_centrar(intento + 1))
+            except Exception:
+                pass
+        
+        root = parent if parent else tk._default_root
+        if root:
+            # Intentar inmediatamente y luego con delays
+            root.after(1, lambda: intentar_centrar(0))
+            root.after(10, lambda: intentar_centrar(1))
+            root.after(50, lambda: intentar_centrar(2))
+            root.after(100, lambda: intentar_centrar(3))
+            root.after(200, lambda: intentar_centrar(4))
+    
+    @staticmethod
+    def showinfo(title, message, parent=None):
+        """Muestra un diálogo de información centrado"""
+        root = parent if parent else tk._default_root
+        if root:
+            root.update_idletasks()
+            DialogHelper._centrar_dialogo_messagebox(parent)
+        return messagebox.showinfo(title, message, parent=parent)
+    
+    @staticmethod
+    def showwarning(title, message, parent=None):
+        """Muestra un diálogo de advertencia centrado"""
+        root = parent if parent else tk._default_root
+        if root:
+            root.update_idletasks()
+            DialogHelper._centrar_dialogo_messagebox(parent)
+        return messagebox.showwarning(title, message, parent=parent)
+    
+    @staticmethod
+    def showerror(title, message, parent=None):
+        """Muestra un diálogo de error centrado"""
+        root = parent if parent else tk._default_root
+        if root:
+            root.update_idletasks()
+            DialogHelper._centrar_dialogo_messagebox(parent)
+        return messagebox.showerror(title, message, parent=parent)
+    
+    @staticmethod
+    def askyesno(title, message, parent=None):
+        """Muestra un diálogo de pregunta sí/no centrado"""
+        root = parent if parent else tk._default_root
+        if root:
+            root.update_idletasks()
+            DialogHelper._centrar_dialogo_messagebox(parent)
+        return messagebox.askyesno(title, message, parent=parent)
+    
+    @staticmethod
+    def askquestion(title, message, parent=None):
+        """Muestra un diálogo de pregunta centrado"""
+        root = parent if parent else tk._default_root
+        if root:
+            root.update_idletasks()
+            DialogHelper._centrar_dialogo_messagebox(parent)
+        return messagebox.askquestion(title, message, parent=parent)
 
 class ImageHelper:
     """Clase para manejar operaciones con imágenes"""
@@ -97,7 +227,7 @@ class PrintHelper:
             True si se imprimió correctamente, False en caso contrario
         """
         if not PYWIN32_AVAILABLE:
-            messagebox.showwarning("Impresión no disponible", 
+            DialogHelper.showwarning("Impresión no disponible", 
                                  "La impresión directa requiere 'pywin32' en Windows.")
             return False
             
@@ -117,11 +247,11 @@ class PrintHelper:
             finally:
                 win32print.ClosePrinter(hPrinter)
                 
-            messagebox.showinfo("Impresión Enviada", f"Factura enviada a la impresora: {printer_name}")
+            DialogHelper.showinfo("Impresión Enviada", f"Factura enviada a la impresora: {printer_name}")
             return True
             
         except Exception as e:
-            messagebox.showerror("Error de Impresión", f"No se pudo imprimir directamente:\n{e}")
+            DialogHelper.showerror("Error de Impresión", f"No se pudo imprimir directamente:\n{e}")
             return False
 
 class FileHelper:
@@ -152,16 +282,16 @@ class FileHelper:
                 with open(filepath, "w", encoding="utf-8") as f:
                     f.write(invoice_content)
                     
-                messagebox.showinfo("Factura Guardada", f"Factura guardada como:\n{filepath}", parent=parent_window)
+                DialogHelper.showinfo("Factura Guardada", f"Factura guardada como:\n{filepath}", parent=parent_window)
                 
                 # Opcional: Abrir el archivo con el visor de texto predeterminado
-                if messagebox.askyesno("Abrir Factura", "¿Desea abrir el archivo de la factura ahora?", parent=parent_window):
+                if DialogHelper.askyesno("Abrir Factura", "¿Desea abrir el archivo de la factura ahora?", parent=parent_window):
                     FileHelper.open_file_with_default_app(filepath)
                     
                 return filepath
                 
         except Exception as e:
-            messagebox.showerror("Error al Guardar", f"No se pudo guardar la factura: {e}", parent=parent_window)
+            DialogHelper.showerror("Error al Guardar", f"No se pudo guardar la factura: {e}", parent=parent_window)
             return None
     
     @staticmethod
@@ -184,7 +314,7 @@ class FileHelper:
                 subprocess.call(['xdg-open', filepath])
             return True
         except Exception as e:
-            messagebox.showwarning("No se pudo abrir", f"No se pudo abrir el archivo automáticamente: {e}")
+            DialogHelper.showwarning("No se pudo abrir", f"No se pudo abrir el archivo automáticamente: {e}")
             return False
     
     @staticmethod
@@ -200,13 +330,13 @@ class FileHelper:
             True si se exportó correctamente, False en caso contrario
         """
         if not MATPLOTLIB_AVAILABLE:
-            messagebox.showwarning("Funcionalidad No Disponible", 
+            DialogHelper.showwarning("Funcionalidad No Disponible", 
                                  "La exportación de gráficos requiere matplotlib.\n"
                                  "Para instalar: pip install matplotlib")
             return False
             
         if fig is None:
-            messagebox.showerror("Error", "No hay figura para exportar.")
+            DialogHelper.showerror("Error", "No hay figura para exportar.")
             return False
             
         try:
@@ -219,11 +349,11 @@ class FileHelper:
             
             if filepath:
                 fig.savefig(filepath, bbox_inches='tight', dpi=300)
-                messagebox.showinfo("Éxito", f"Informe guardado en:\n{filepath}", parent=parent_window)
+                DialogHelper.showinfo("Éxito", f"Informe guardado en:\n{filepath}", parent=parent_window)
                 return True
                 
         except Exception as e:
-            messagebox.showerror("Error de Exportación", f"No se pudo guardar:\n{str(e)}", parent=parent_window)
+            DialogHelper.showerror("Error de Exportación", f"No se pudo guardar:\n{str(e)}", parent=parent_window)
             return False
 
 class ValidationHelper:

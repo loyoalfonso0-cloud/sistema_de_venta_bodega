@@ -10,7 +10,8 @@ Versión: 2.1.0 (Corregida)
 """
 
 import tkinter as tk
-from tkinter import ttk, messagebox, filedialog
+from tkinter import ttk, filedialog
+from utils.helpers import DialogHelper
 from typing import List, Dict, Any, Optional
 
 # Se asume que estos módulos existen en tu proyecto
@@ -157,10 +158,10 @@ class ProductosModule:
                 es_por_peso = producto[6]  # es_por_peso está en índice 6
                 
                 if es_por_peso:
-                    precio_mostrar = f"${producto[7]:.2f} / {producto[8]}" # Precio por kg
+                    precio_mostrar = f"Bs {producto[7]:.2f} / {producto[8]}" # Precio por kg
                     stock_mostrar = f"{producto[3]} {producto[8]}"
                 else:
-                    precio_mostrar = f"${producto[2]:.2f}" # Precio unitario
+                    precio_mostrar = f"Bs {producto[2]:.2f}" # Precio unitario
                     stock_mostrar = str(producto[3])
                 
                 codigo_barra = producto[9] if producto[9] else "Sin código"
@@ -174,7 +175,7 @@ class ProductosModule:
                     producto[5] or "Sin categoría" # nombre_categoria está en índice 5
                 ))
         except Exception as e:
-            messagebox.showerror("Error", f"No se pudieron cargar los productos: {e}")
+            DialogHelper.showerror("Error", f"No se pudieron cargar los productos: {e}")
     
     def _buscar_productos(self):
         """Busca productos según el texto ingresado"""
@@ -188,7 +189,7 @@ class ProductosModule:
             productos = self.db_manager.search_products(texto, 50)
             self._cargar_productos(productos) # Reutilizamos la función de carga
         except Exception as e:
-            messagebox.showerror("Error", f"Error en la búsqueda: {e}")
+            DialogHelper.showerror("Error", f"Error en la búsqueda: {e}")
 
     def _limpiar_busqueda(self):
         """Limpia la búsqueda y muestra todos los productos"""
@@ -204,6 +205,10 @@ class ProductosModule:
         ventana.grab_set()
         ventana.resizable(False, False)
         ventana.transient(self.sistema.root)
+        
+        # Centrar la ventana
+        from utils.helpers import DialogHelper
+        DialogHelper.centrar_ventana(ventana, self.sistema.root)
 
         frame_principal = ttk.Frame(ventana, padding=20)
         frame_principal.pack(expand=True, fill="both")
@@ -241,7 +246,7 @@ class ProductosModule:
                     var_codigo_barra.set(producto[8] if producto[8] else '')
                     var_unidad_medida.set(producto[7] if producto[7] else 'unidad')
             except Exception as e:
-                messagebox.showerror("Error", f"No se pudo cargar el producto: {e}")
+                DialogHelper.showerror("Error", f"No se pudo cargar el producto: {e}")
                 ventana.destroy()
                 return
 
@@ -253,8 +258,8 @@ class ProductosModule:
         # Stock
         self._crear_campo_formulario(frame_principal, "Stock:", var_stock, 1)
         
-        # Código de Barras
-        ttk.Label(frame_principal, text="Código de Barras:", font=('Inter', 10)).grid(row=2, column=0, sticky='w', pady=(10, 5))
+        # Código de Barras (Opcional)
+        ttk.Label(frame_principal, text="Código de Barras (Opcional):", font=('Inter', 10)).grid(row=2, column=0, sticky='w', pady=(10, 5))
         frame_codigo = ttk.Frame(frame_principal)
         frame_codigo.grid(row=2, column=1, sticky='ew', pady=(10, 5))
         frame_codigo.columnconfigure(0, weight=1)
@@ -290,13 +295,13 @@ class ProductosModule:
         check_por_peso.grid(row=4, column=0, columnspan=2, sticky='w', pady=(15, 5))
 
         # Precio por Unidad
-        label_precio = ttk.Label(frame_principal, text="Precio por Unidad (USD):", font=('Inter', 10))
+        label_precio = ttk.Label(frame_principal, text="Precio por Unidad (Bs):", font=('Inter', 10))
         label_precio.grid(row=5, column=0, sticky='w', pady=(5, 5))
         entry_precio = ttk.Entry(frame_principal, textvariable=var_precio, font=('Inter', 10))
         entry_precio.grid(row=5, column=1, sticky='ew', pady=(5, 5))
 
         # Precio por KG
-        label_precio_kg = ttk.Label(frame_principal, text="Precio por KG (USD):", font=('Inter', 10))
+        label_precio_kg = ttk.Label(frame_principal, text="Precio por KG (Bs):", font=('Inter', 10))
         label_precio_kg.grid(row=6, column=0, sticky='w', pady=(5, 5))
         entry_precio_kg = ttk.Entry(frame_principal, textvariable=var_precio_por_kg, font=('Inter', 10))
         entry_precio_kg.grid(row=6, column=1, sticky='ew', pady=(5, 5))
@@ -384,11 +389,11 @@ class ProductosModule:
         
         is_valid, error_msg = ValidationHelper.validate_product_data(nombre, precio_a_validar, stock_str)
         if not is_valid:
-            messagebox.showerror("Error de Validación", error_msg, parent=ventana)
+            DialogHelper.showerror("Error de Validación", error_msg, parent=ventana)
             return
         
         if not categoria_id or categoria_id == 0:
-            messagebox.showerror("Error", "Debe seleccionar una categoría válida.", parent=ventana)
+            DialogHelper.showerror("Error", "Debe seleccionar una categoría válida.", parent=ventana)
             return
 
         try:
@@ -408,23 +413,23 @@ class ProductosModule:
                 # El usuario debe ingresar manualmente los códigos de barras cuando sea necesario
                 # Todos los productos (por peso y por unidad) quedan sin código si no se especifica
                 
-                messagebox.showinfo("Éxito", f"Producto '{nombre}' añadido correctamente.")
+                DialogHelper.showinfo("Éxito", f"Producto '{nombre}' añadido correctamente.")
             else:
                 self.db_manager.update_product(
                     producto_id, nombre, precio_final, stock, categoria_id,
                     es_por_peso, precio_kg_final, unidad, codigo_barra
                 )
-                messagebox.showinfo("Éxito", f"Producto '{nombre}' actualizado correctamente.")
+                DialogHelper.showinfo("Éxito", f"Producto '{nombre}' actualizado correctamente.")
             ventana.destroy()
             self._cargar_productos()
         except Exception as e:
-            messagebox.showerror("Error", f"No se pudo guardar el producto: {e}", parent=ventana)
+            DialogHelper.showerror("Error", f"No se pudo guardar el producto: {e}", parent=ventana)
     
     def _editar_producto(self):
         """Edita el producto seleccionado en la tabla."""
         seleccion = self.tree_productos.selection()
         if not seleccion:
-            messagebox.showwarning("Selección Requerida", "Por favor, seleccione un producto para editar.")
+            DialogHelper.showwarning("Selección Requerida", "Por favor, seleccione un producto para editar.")
             return
         
         producto_id = self.tree_productos.item(seleccion[0])['values'][0]
@@ -434,24 +439,24 @@ class ProductosModule:
         """Elimina el producto seleccionado de la tabla."""
         seleccion = self.tree_productos.selection()
         if not seleccion:
-            messagebox.showwarning("Selección Requerida", "Por favor, seleccione un producto para eliminar.")
+            DialogHelper.showwarning("Selección Requerida", "Por favor, seleccione un producto para eliminar.")
             return
         
         item = self.tree_productos.item(seleccion[0])
         producto_id = item['values'][0]
         producto_nombre = item['values'][1]
         
-        if not messagebox.askyesno("Confirmar Eliminación", 
+        if not DialogHelper.askyesno("Confirmar Eliminación", 
                                  f"¿Está seguro de que desea eliminar el producto '{producto_nombre}'?\n\n"
                                  "Esta acción no se puede deshacer."):
             return
         
         try:
             self.db_manager.delete_product(producto_id)
-            messagebox.showinfo("Éxito", f"Producto '{producto_nombre}' eliminado correctamente.")
+            DialogHelper.showinfo("Éxito", f"Producto '{producto_nombre}' eliminado correctamente.")
             self._cargar_productos()
         except Exception as e:
-            messagebox.showerror("Error", f"No se pudo eliminar el producto: {e}")
+            DialogHelper.showerror("Error", f"No se pudo eliminar el producto: {e}")
 
     # --- Otras funciones del módulo (sin cambios) ---
     def obtener_producto_seleccionado(self):

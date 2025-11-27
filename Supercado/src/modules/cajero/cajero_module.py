@@ -10,7 +10,7 @@ Versión: 2.0.1
 """
 
 import tkinter as tk
-from tkinter import ttk, messagebox, filedialog, simpledialog
+from tkinter import ttk, filedialog, simpledialog
 from datetime import datetime
 from typing import List, Dict, Any, Optional
 
@@ -18,6 +18,7 @@ from config.config import (
     PAYMENT_METHODS, MESSAGES, DEBOUNCE_AUTOCOMPLETE, 
     DEBOUNCE_TASA, DEBOUNCE_VUELTO, MIN_SEARCH_CHARS, MAX_SEARCH_RESULTS
 )
+from utils.helpers import DialogHelper
 from utils.helpers import (
     ImageHelper, PrintHelper, FileHelper, ValidationHelper,
     format_currency, truncate_text, is_valid_id
@@ -179,10 +180,10 @@ class CajeroModule:
         self.label_unidad = ttk.Label(frame_busqueda_producto, text="unidad", font=('Inter', 9), foreground='gray')
         self.label_unidad.grid(row=0, column=3, padx=(2, 0), pady=0)
         
-        # Botón de opciones
-        btn_opciones = ttk.Button(frame_busqueda_producto, text="⋮", width=3, 
-                                 style='Info.TButton', command=self._mostrar_menu_opciones)
-        btn_opciones.grid(row=0, column=4)
+        # Botón de escanear
+        btn_escanear = ttk.Button(frame_busqueda_producto, text="📷 Escanear", 
+                                 style='Info.TButton', command=self._escanear_codigo_barras)
+        btn_escanear.grid(row=0, column=4, padx=(5, 0))
         
         # Frame para botones de acción
         # Botones generales eliminados - ahora cada fila del carrito tiene sus propios controles
@@ -446,7 +447,7 @@ class CajeroModule:
             
             # Validar stock
             if not es_por_peso and stock_actual < cantidad:
-                messagebox.showwarning("Stock Insuficiente", 
+                DialogHelper.showwarning("Stock Insuficiente", 
                     f"Stock insuficiente para '{nombre_db}'. Disponible: {stock_actual}")
                 return
             
@@ -464,7 +465,7 @@ class CajeroModule:
             self._mostrar_mensaje_busqueda(f"✅ Producto '{nombre_db}' agregado al carrito")
             
         except Exception as e:
-            messagebox.showerror("Error", f"Error al agregar producto: {e}")
+            DialogHelper.showerror("Error", f"Error al agregar producto: {e}")
     
     def _agregar_producto_al_carrito(self, producto_id, nombre_db, precio_usd, stock_actual, 
                                    categoria_nombre, cantidad, es_por_peso, precio_por_kg, unidad_medida):
@@ -709,7 +710,7 @@ class CajeroModule:
         """Añade un producto al carrito"""
         producto_nombre_raw = self.entry_buscar.get()
         if not producto_nombre_raw.strip():
-            messagebox.showerror("Error", "Debe seleccionar un producto.")
+            DialogHelper.showerror("Error", "Debe seleccionar un producto.")
             return
             
         producto_nombre = producto_nombre_raw.strip()
@@ -722,10 +723,10 @@ class CajeroModule:
             else:
                 cantidad = float(cantidad_str)
             if cantidad <= 0:
-                messagebox.showerror("Error", "La cantidad/peso debe ser mayor a 0.")
+                DialogHelper.showerror("Error", "La cantidad/peso debe ser mayor a 0.")
                 return
         except ValueError:
-            messagebox.showerror("Error", "Cantidad/peso inválido. Debe ser un número.")
+            DialogHelper.showerror("Error", "Cantidad/peso inválido. Debe ser un número.")
             return
             
         # Buscar producto
@@ -743,7 +744,7 @@ class CajeroModule:
                 producto_encontrado = producto_encontrado[:5]  # Solo los campos necesarios
         
         if not producto_encontrado:
-            messagebox.showerror("Error", f"Producto '{producto_nombre}' no encontrado en la base de datos.")
+            DialogHelper.showerror("Error", f"Producto '{producto_nombre}' no encontrado en la base de datos.")
             return
         
         producto_id, nombre_db, precio_usd, stock_actual, categoria_nombre = producto_encontrado[:5]
@@ -754,7 +755,7 @@ class CajeroModule:
         
         # Validar stock (para productos por peso, el stock puede ser ilimitado)
         if not es_por_peso and stock_actual < cantidad:
-            messagebox.showerror("Error", f"Stock insuficiente para '{nombre_db}'. Disponible: {stock_actual}")
+            DialogHelper.showerror("Error", f"Stock insuficiente para '{nombre_db}'. Disponible: {stock_actual}")
             return
         
         # Cálculos según tipo de producto
@@ -794,13 +795,13 @@ class CajeroModule:
     def _eliminar_del_carrito(self):
         """Elimina el último producto agregado al carrito"""
         if not self.sistema.carrito:
-            messagebox.showinfo("Carrito Vacío", "No hay productos en el carrito para eliminar.")
+            DialogHelper.showinfo("Carrito Vacío", "No hay productos en el carrito para eliminar.")
             return
         
         # Eliminar el último producto agregado
         producto_eliminado = self.sistema.carrito.pop()
         self.actualizar_carrito()
-        messagebox.showinfo("Éxito", f"Producto '{producto_eliminado['nombre']}' eliminado del carrito.")
+        DialogHelper.showinfo("Éxito", f"Producto '{producto_eliminado['nombre']}' eliminado del carrito.")
     
     def actualizar_carrito(self):
         """Actualiza la visualización del carrito"""
@@ -967,7 +968,7 @@ class CajeroModule:
                 if item.get('es_por_peso', False):
                     # Mensaje para productos por peso
                     unidad = item.get('unidad_medida', 'kg')
-                    messagebox.showwarning(
+                    DialogHelper.showwarning(
                         "Stock Insuficiente", 
                         f"No se puede agregar más cantidad.\n"
                         f"Stock disponible: {stock_disponible:.2f} {unidad}\n"
@@ -975,7 +976,7 @@ class CajeroModule:
                     )
                 else:
                     # Mensaje para productos por unidad
-                    messagebox.showwarning(
+                    DialogHelper.showwarning(
                         "Stock Insuficiente", 
                         f"No se puede agregar más cantidad.\n"
                         f"Stock disponible: {stock_disponible} unidades\n"
@@ -1018,7 +1019,7 @@ class CajeroModule:
         
         seleccion = self.tree_carrito.selection()
         if not seleccion:
-            messagebox.showinfo("Sin Selección", "Seleccione un producto del carrito.")
+            DialogHelper.showinfo("Sin Selección", "Seleccione un producto del carrito.")
             return
         
         try:
@@ -1045,7 +1046,7 @@ class CajeroModule:
                                 break
                     
                     if producto_db and nueva_cantidad > producto_db[3]:  # stock está en índice 3
-                        messagebox.showwarning("Stock Insuficiente", 
+                        DialogHelper.showwarning("Stock Insuficiente", 
                             f"Stock insuficiente. Disponible: {producto_db[3]}")
                         return
                 
@@ -1057,17 +1058,17 @@ class CajeroModule:
                 self.actualizar_carrito()
                 
         except (ValueError, IndexError) as e:
-            messagebox.showerror("Error", f"Error al aumentar cantidad: {e}")
+            DialogHelper.showerror("Error", f"Error al aumentar cantidad: {e}")
     
     def _disminuir_cantidad_carrito(self):
         """Disminuye la cantidad del producto seleccionado en el carrito"""
         if not hasattr(self, 'tree_carrito') or not self.sistema.carrito:
-            messagebox.showinfo("Sin Selección", "No hay productos en el carrito.")
+            DialogHelper.showinfo("Sin Selección", "No hay productos en el carrito.")
             return
         
         seleccion = self.tree_carrito.selection()
         if not seleccion:
-            messagebox.showinfo("Sin Selección", "Seleccione un producto del carrito.")
+            DialogHelper.showinfo("Sin Selección", "Seleccione un producto del carrito.")
             return
         
         try:
@@ -1085,7 +1086,7 @@ class CajeroModule:
                 
                 # Si la cantidad llega a 0 o menos, eliminar el producto
                 if nueva_cantidad <= decremento:
-                    if messagebox.askyesno("Eliminar Producto", 
+                    if DialogHelper.askyesno("Eliminar Producto", 
                         f"¿Eliminar '{producto['nombre']}' del carrito?"):
                         self.sistema.carrito.pop(indice)
                         self.actualizar_carrito()
@@ -1099,17 +1100,17 @@ class CajeroModule:
                 self.actualizar_carrito()
                 
         except (ValueError, IndexError) as e:
-            messagebox.showerror("Error", f"Error al disminuir cantidad: {e}")
+            DialogHelper.showerror("Error", f"Error al disminuir cantidad: {e}")
     
     def _eliminar_item_carrito(self):
         """Elimina el producto seleccionado del carrito"""
         if not hasattr(self, 'tree_carrito') or not self.sistema.carrito:
-            messagebox.showinfo("Sin Selección", "No hay productos en el carrito.")
+            DialogHelper.showinfo("Sin Selección", "No hay productos en el carrito.")
             return
         
         seleccion = self.tree_carrito.selection()
         if not seleccion:
-            messagebox.showinfo("Sin Selección", "Seleccione un producto del carrito.")
+            DialogHelper.showinfo("Sin Selección", "Seleccione un producto del carrito.")
             return
         
         try:
@@ -1121,14 +1122,14 @@ class CajeroModule:
             if 0 <= indice < len(self.sistema.carrito):
                 producto = self.sistema.carrito[indice]
                 
-                if messagebox.askyesno("Eliminar Producto", 
+                if DialogHelper.askyesno("Eliminar Producto", 
                     f"¿Eliminar '{producto['nombre']}' del carrito?"):
                     self.sistema.carrito.pop(indice)
                     self.actualizar_carrito()
-                    messagebox.showinfo("Éxito", f"Producto '{producto['nombre']}' eliminado del carrito.")
+                    DialogHelper.showinfo("Éxito", f"Producto '{producto['nombre']}' eliminado del carrito.")
                 
         except (ValueError, IndexError) as e:
-            messagebox.showerror("Error", f"Error al eliminar producto: {e}")
+            DialogHelper.showerror("Error", f"Error al eliminar producto: {e}")
     
     def _actualizar_tasa_tiempo_real(self):
         """Actualiza la tasa de cambio en tiempo real"""
@@ -1175,43 +1176,19 @@ class CajeroModule:
             # Enfocar el campo de búsqueda para continuar agregando
             self.entry_buscar.focus_set()
     
-    def _mostrar_menu_opciones(self):
-        """Muestra un menú contextual con opciones adicionales"""
-        menu = tk.Menu(self.sistema.root, tearoff=0)
-        menu.add_command(label="📷 Escanear Código de Barras", command=self._escanear_codigo_barras)
-        menu.add_command(label="📋 Ver Productos Recientes", command=self._ver_productos_recientes)
-        menu.add_command(label="⭐ Productos Favoritos", command=self._ver_productos_favoritos)
-        menu.add_separator()
-        menu.add_command(label="⚙️ Configuración", command=self._mostrar_configuracion)
-        
-        # Mostrar el menú cerca del botón
-        try:
-            x = self.sistema.root.winfo_pointerx()
-            y = self.sistema.root.winfo_pointery()
-            menu.tk_popup(x, y)
-        finally:
-            menu.grab_release()
-    
     def _escanear_codigo_barras(self):
-        """Simula el escaneo de código de barras"""
-        messagebox.showinfo("Escanear", "Función de escaneo de código de barras\n(Se implementaría con hardware específico)")
-    
-    def _ver_productos_recientes(self):
-        """Muestra productos recientemente vendidos"""
-        messagebox.showinfo("Productos Recientes", "Función para mostrar productos recientemente vendidos")
-    
-    def _ver_productos_favoritos(self):
-        """Muestra productos favoritos del cliente"""
-        messagebox.showinfo("Productos Favoritos", "Función para mostrar productos favoritos del cliente")
-    
-    def _mostrar_configuracion(self):
-        """Muestra configuración del cajero"""
-        messagebox.showinfo("Configuración", "Función para mostrar configuración del cajero")
+        """Abre el escáner de código de barras"""
+        # Enfocar el campo de búsqueda para que el usuario pueda escanear
+        if self.entry_buscar:
+            self.entry_buscar.focus_set()
+            self.entry_buscar.delete(0, tk.END)
+            # Mostrar mensaje indicando que está listo para escanear
+            self._mostrar_mensaje_busqueda("📷 Listo para escanear código de barras...")
     
     def _generar_factura(self):
         """Genera la factura y procesa la venta"""
         if not self.sistema.carrito:
-            messagebox.showerror("Error", "El carrito está vacío.")
+            DialogHelper.showerror("Error", "El carrito está vacío.")
             return
         
         try:
@@ -1273,7 +1250,7 @@ class CajeroModule:
                             producto[8]   # codigo_barra
                         )
             
-            messagebox.showinfo("Factura Generada", 
+            DialogHelper.showinfo("Factura Generada", 
                 f"Factura guardada exitosamente\n"
                 f"ID: {factura_id}\n"
                 f"Total: Bs {total_bs:.2f}")
@@ -1287,21 +1264,21 @@ class CajeroModule:
                 self.entry_buscar.focus_set()
                 
         except Exception as e:
-            messagebox.showerror("Error", f"No se pudo guardar la factura: {e}")
+            DialogHelper.showerror("Error", f"No se pudo guardar la factura: {e}")
             print(f"Error detallado al generar factura: {e}")
     
     def _mostrar_vista_previa(self):
         """Muestra una vista previa de la factura"""
         if not self.sistema.carrito:
-            messagebox.showinfo("Vista Previa", "No hay productos en el carrito para mostrar.")
+            DialogHelper.showinfo("Vista Previa", "No hay productos en el carrito para mostrar.")
             return
         
         # Aquí se implementaría la vista previa de la factura
-        messagebox.showinfo("Vista Previa", "Función de vista previa implementada")
+        DialogHelper.showinfo("Vista Previa", "Función de vista previa implementada")
     
     def _limpiar_todo(self):
         """Limpia todo el carrito y los campos"""
-        if messagebox.askyesno("Limpiar Todo", "¿Está seguro de que desea limpiar todo el carrito?"):
+        if DialogHelper.askyesno("Limpiar Todo", "¿Está seguro de que desea limpiar todo el carrito?"):
             self.sistema.limpiar_carrito()
             
             # Limpiar campos
@@ -1380,12 +1357,12 @@ class CajeroModule:
                     if stock_actual < cantidad:
                         if es_por_peso:
                             unidad = unidad_medida or 'kg'
-                            messagebox.showwarning("Stock Insuficiente", 
+                            DialogHelper.showwarning("Stock Insuficiente", 
                                 f"Stock insuficiente para '{nombre_db}'.\n"
                                 f"Disponible: {stock_actual:.2f} {unidad}\n"
                                 f"Solicitado: {cantidad:.2f} {unidad}")
                         else:
-                            messagebox.showwarning("Stock Insuficiente", 
+                            DialogHelper.showwarning("Stock Insuficiente", 
                                 f"Stock insuficiente para '{nombre_db}'.\n"
                                 f"Disponible: {int(stock_actual)} unidades\n"
                                 f"Solicitado: {int(cantidad)} unidades")
@@ -1405,10 +1382,10 @@ class CajeroModule:
                     self._mostrar_mensaje_busqueda(f"✅ '{nombre_db}' agregado al carrito")
                     
                 else:
-                    messagebox.showerror("Error", "No se pudo encontrar el producto seleccionado")
+                    DialogHelper.showerror("Error", "No se pudo encontrar el producto seleccionado")
             
         except Exception as e:
-            messagebox.showerror("Error", f"Error al agregar producto: {e}")
+            DialogHelper.showerror("Error", f"Error al agregar producto: {e}")
     
     def _actualizar_cantidad_desde_entry(self, idx, nueva_cantidad_str):
         """Actualiza la cantidad de un producto por peso desde el campo editable"""
@@ -1426,11 +1403,11 @@ class CajeroModule:
             try:
                 nueva_cantidad = float(nueva_cantidad_str.replace(',', '.'))
                 if nueva_cantidad <= 0:
-                    messagebox.showwarning("Cantidad Inválida", "La cantidad debe ser mayor que 0")
+                    DialogHelper.showwarning("Cantidad Inválida", "La cantidad debe ser mayor que 0")
                     self.actualizar_carrito()  # Restaurar valor anterior
                     return
             except ValueError:
-                messagebox.showwarning("Cantidad Inválida", "Ingrese un número válido")
+                DialogHelper.showwarning("Cantidad Inválida", "Ingrese un número válido")
                 self.actualizar_carrito()  # Restaurar valor anterior
                 return
             
@@ -1442,7 +1419,7 @@ class CajeroModule:
                     stock_disponible = producto_actual[3]  # stock_actual está en índice 3
                     if nueva_cantidad > stock_disponible:
                         unidad = item.get('unidad_medida', 'kg')
-                        messagebox.showwarning(
+                        DialogHelper.showwarning(
                             "Stock Insuficiente", 
                             f"No se puede establecer esa cantidad.\n"
                             f"Stock disponible: {stock_disponible:.2f} {unidad}\n"
@@ -1453,7 +1430,7 @@ class CajeroModule:
             except Exception as e:
                 print(f"Error al consultar stock: {e}")
                 # En caso de error, permitir la operación pero mostrar advertencia
-                messagebox.showwarning("Advertencia", "No se pudo verificar el stock disponible")
+                DialogHelper.showwarning("Advertencia", "No se pudo verificar el stock disponible")
             
             # Actualizar cantidad y total
             item['cantidad'] = nueva_cantidad
@@ -1463,7 +1440,7 @@ class CajeroModule:
             self.actualizar_carrito()
             
         except Exception as e:
-            messagebox.showerror("Error", f"Error al actualizar cantidad: {e}")
+            DialogHelper.showerror("Error", f"Error al actualizar cantidad: {e}")
             self.actualizar_carrito()  # Restaurar estado anterior
     
     def _crear_tooltip(self, widget, texto):

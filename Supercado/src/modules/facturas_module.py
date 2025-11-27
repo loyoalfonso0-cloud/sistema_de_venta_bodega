@@ -9,7 +9,8 @@ Versión: 1.0.0
 """
 
 import tkinter as tk
-from tkinter import ttk, messagebox
+from tkinter import ttk
+from utils.helpers import DialogHelper
 from .facturas import obtener_facturas, obtener_factura
 
 class FacturasModule:
@@ -74,7 +75,7 @@ class FacturasModule:
                     factura.get("cliente", "-")
                 ))
         except Exception as e:
-            messagebox.showerror("Error", f"No se pudieron cargar las facturas: {e}")
+            DialogHelper.showerror("Error", f"No se pudieron cargar las facturas: {e}")
     
     def _ver_detalle_factura(self, event):
         """Muestra el detalle de la factura seleccionada"""
@@ -92,6 +93,6 @@ class FacturasModule:
             detalle_texto = f"Factura ID: {factura['id']}\nFecha: {factura['fecha']}\nTotal: Bs {factura['total']:.2f}\nCajero: {factura['cajero']}\nCliente: {factura.get('cliente', '-') or '-'}\n\nDetalles:\n"
             for d in detalles:
                 detalle_texto += f"- {d['producto']} x{d['cantidad']} @ Bs {d['precio_unitario']:.2f} = Bs {d['subtotal']:.2f}\n"
-            messagebox.showinfo("Detalle de Factura", detalle_texto)
+            DialogHelper.showinfo("Detalle de Factura", detalle_texto)
         except Exception as e:
-            messagebox.showerror("Error", f"No se pudo obtener el detalle de la factura: {e}")
+            DialogHelper.showerror("Error", f"No se pudo obtener el detalle de la factura: {e}")

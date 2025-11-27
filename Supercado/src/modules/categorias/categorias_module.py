@@ -10,7 +10,8 @@ Versión: 2.0.1
 """
 
 import tkinter as tk
-from tkinter import ttk, messagebox
+from tkinter import ttk
+from utils.helpers import DialogHelper
 from typing import List, Dict, Any, Optional
 
 from config.config import MESSAGES, VALIDATION_RULES
@@ -139,7 +140,7 @@ class CategoriasModule:
                     productos_count  # Cantidad de productos
                 ))
         except Exception as e:
-            messagebox.showerror("Error", f"No se pudieron cargar las categorías: {e}")
+            DialogHelper.showerror("Error", f"No se pudieron cargar las categorías: {e}")
     
     def _contar_productos_categoria(self, categoria_id):
         """Cuenta los productos en una categoría usando el ID de la categoría"""
@@ -183,7 +184,7 @@ class CategoriasModule:
                         productos_count  # Cantidad de productos
                     ))
         except Exception as e:
-            messagebox.showerror("Error", f"Error en la búsqueda: {e}")
+            DialogHelper.showerror("Error", f"Error en la búsqueda: {e}")
     
     def _limpiar_busqueda(self):
         """Limpia la búsqueda y muestra todas las categorías"""
@@ -198,10 +199,11 @@ class CategoriasModule:
         ventana.geometry("350x200")
         ventana.grab_set()
         ventana.resizable(False, False)
-        
-        # Centrar ventana
         ventana.transient(self.sistema.root)
-        ventana.grab_set()
+        
+        # Centrar la ventana
+        from utils.helpers import DialogHelper
+        DialogHelper.centrar_ventana(ventana, self.sistema.root)
         
         # Frame principal
         frame_principal = ttk.Frame(ventana, padding=20)
@@ -217,7 +219,7 @@ class CategoriasModule:
                 if categoria:
                     var_nombre.set(categoria[1])
             except Exception as e:
-                messagebox.showerror("Error", f"No se pudo cargar la categoría: {e}")
+                DialogHelper.showerror("Error", f"No se pudo cargar la categoría: {e}")
                 ventana.destroy()
                 return
         
@@ -263,31 +265,31 @@ class CategoriasModule:
         # Validaciones
         is_valid, error_msg = ValidationHelper.validate_category_name(nombre)
         if not is_valid:
-            messagebox.showerror("Error de Validación", error_msg)
+            DialogHelper.showerror("Error de Validación", error_msg)
             return
         
         try:
             if categoria_id is None:
                 # Nueva categoría
                 self.db_manager.add_category(nombre)
-                messagebox.showinfo("Éxito", f"Categoría '{nombre}' añadida correctamente.")
+                DialogHelper.showinfo("Éxito", f"Categoría '{nombre}' añadida correctamente.")
             else:
                 # Editar categoría existente
                 self.db_manager.update_category(categoria_id, nombre)
-                messagebox.showinfo("Éxito", f"Categoría '{nombre}' actualizada correctamente.")
+                DialogHelper.showinfo("Éxito", f"Categoría '{nombre}' actualizada correctamente.")
             
             # Cerrar ventana y actualizar tabla
             ventana.destroy()
             self._cargar_categorias()
             
         except Exception as e:
-            messagebox.showerror("Error", f"No se pudo guardar la categoría: {e}")
+            DialogHelper.showerror("Error", f"No se pudo guardar la categoría: {e}")
     
     def _editar_categoria(self):
         """Edita la categoría seleccionada"""
         seleccion = self.tree_categorias.selection()
         if not seleccion:
-            messagebox.showwarning("Selección Requerida", 
+            DialogHelper.showwarning("Selección Requerida", 
                                  "Por favor, seleccione una categoría para editar.")
             return
         
@@ -302,7 +304,7 @@ class CategoriasModule:
         """Elimina la categoría seleccionada"""
         seleccion = self.tree_categorias.selection()
         if not seleccion:
-            messagebox.showwarning("Selección Requerida", 
+            DialogHelper.showwarning("Selección Requerida", 
                                  "Por favor, seleccione una categoría para eliminar.")
             return
         
@@ -314,23 +316,23 @@ class CategoriasModule:
         
         # Verificar si tiene productos asociados
         if productos_count > 0:
-            messagebox.showwarning("No se puede eliminar", 
+            DialogHelper.showwarning("No se puede eliminar", 
                                  f"La categoría '{categoria_nombre}' tiene {productos_count} producto(s) asociado(s).\n\n"
                                  "Debe eliminar o mover los productos antes de eliminar la categoría.")
             return
         
         # Confirmar eliminación
-        if not messagebox.askyesno("Confirmar Eliminación", 
+        if not DialogHelper.askyesno("Confirmar Eliminación", 
                                  f"¿Está seguro de que desea eliminar la categoría '{categoria_nombre}'?\n\n"
                                  "Esta acción no se puede deshacer."):
             return
         
         try:
             self.db_manager.delete_category(categoria_id)
-            messagebox.showinfo("Éxito", f"Categoría '{categoria_nombre}' eliminada correctamente.")
+            DialogHelper.showinfo("Éxito", f"Categoría '{categoria_nombre}' eliminada correctamente.")
             self._cargar_categorias()
         except Exception as e:
-            messagebox.showerror("Error", f"No se pudo eliminar la categoría: {e}")
+            DialogHelper.showerror("Error", f"No se pudo eliminar la categoría: {e}")
     
     def obtener_categoria_seleccionada(self):
         """Obtiene la categoría actualmente seleccionada"""

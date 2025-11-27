@@ -10,7 +10,8 @@ Versión: 2.0.1
 """
 
 import tkinter as tk
-from tkinter import ttk, messagebox, simpledialog
+from tkinter import ttk, simpledialog
+from utils.helpers import DialogHelper
 from datetime import datetime
 import platform
 
@@ -289,7 +290,7 @@ class SistemaSupermercado:
     
     def _confirmar_cierre_sesion(self):
         """Confirma el cierre de sesión"""
-        if messagebox.askyesno("Confirmar Salida", MESSAGES['EXIT_CONFIRM']):
+        if DialogHelper.askyesno("Confirmar Salida", MESSAGES['EXIT_CONFIRM']):
             self.root.quit()
     
     def _cambiar_modo_admin(self):
@@ -372,7 +373,7 @@ class SistemaSupermercado:
                 
             return True
         except Exception as e:
-            messagebox.showerror("Error", f"No se pudo establecer la tasa de cambio: {e}")
+            DialogHelper.showerror("Error", f"No se pudo establecer la tasa de cambio: {e}")
             return False
     
     def limpiar_carrito(self):

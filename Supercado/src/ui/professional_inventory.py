@@ -10,7 +10,8 @@ Versión: 3.0.0 - Diseño Profesional
 """
 
 import tkinter as tk
-from tkinter import ttk, messagebox
+from tkinter import ttk
+from utils.helpers import DialogHelper
 from typing import Dict, List, Optional, Callable
 import math
 from datetime import datetime
@@ -470,21 +471,21 @@ class ProfessionalInventoryInterface(tk.Frame):
         """Agrega un nuevo producto"""
         self.selected_product = None
         self._clear_form()
-        messagebox.showinfo("Nuevo Producto", "Complete los datos del nuevo producto")
+        DialogHelper.showinfo("Nuevo Producto", "Complete los datos del nuevo producto")
     
     def _edit_product(self, product_data):
         """Edita un producto existente"""
         self.selected_product = product_data
         self._load_product_to_form(product_data)
-        messagebox.showinfo("Editar Producto", f"Editando: {product_data['nombre']}")
+        DialogHelper.showinfo("Editar Producto", f"Editando: {product_data['nombre']}")
     
     def _delete_product(self, product_data):
         """Elimina un producto"""
-        if messagebox.askyesno("Eliminar Producto", 
+        if DialogHelper.askyesno("Eliminar Producto", 
                               f"¿Está seguro de que desea eliminar '{product_data['nombre']}'?"):
             self.products = [p for p in self.products if p['id'] != product_data['id']]
             self._apply_filters()
-            messagebox.showinfo("Producto Eliminado", 
+            DialogHelper.showinfo("Producto Eliminado", 
                               f"Se eliminó '{product_data['nombre']}' del inventario")
     
     def _load_product_to_form(self, product_data):
@@ -508,22 +509,22 @@ class ProfessionalInventoryInterface(tk.Frame):
         """Guarda el producto"""
         # Validar campos requeridos
         if not self.name_var.get().strip():
-            messagebox.showerror("Error", "El nombre del producto es requerido")
+            DialogHelper.showerror("Error", "El nombre del producto es requerido")
             return
         
         if not self.price_var.get().strip():
-            messagebox.showerror("Error", "El precio es requerido")
+            DialogHelper.showerror("Error", "El precio es requerido")
             return
         
         if not self.stock_var_form.get().strip():
-            messagebox.showerror("Error", "El stock es requerido")
+            DialogHelper.showerror("Error", "El stock es requerido")
             return
         
         try:
             precio = float(self.price_var.get())
             stock = int(self.stock_var_form.get())
         except ValueError:
-            messagebox.showerror("Error", "El precio y stock deben ser números válidos")
+            DialogHelper.showerror("Error", "El precio y stock deben ser números válidos")
             return
         
         product_data = {
@@ -541,13 +542,13 @@ class ProfessionalInventoryInterface(tk.Frame):
                 if product['id'] == self.selected_product['id']:
                     self.products[i] = product_data
                     break
-            messagebox.showinfo("Producto Actualizado", 
+            DialogHelper.showinfo("Producto Actualizado", 
                               f"Se actualizó '{product_data['nombre']}' exitosamente")
         else:
             # Crear nuevo producto
             product_data['id'] = max([p['id'] for p in self.products], default=0) + 1
             self.products.append(product_data)
-            messagebox.showinfo("Producto Creado", 
+            DialogHelper.showinfo("Producto Creado", 
                               f"Se creó '{product_data['nombre']}' exitosamente")
         
         self._clear_form()
@@ -555,11 +556,11 @@ class ProfessionalInventoryInterface(tk.Frame):
     
     def _export_inventory(self):
         """Exporta el inventario"""
-        messagebox.showinfo("Exportar Inventario", "Funcionalidad de exportación en desarrollo")
+        DialogHelper.showinfo("Exportar Inventario", "Funcionalidad de exportación en desarrollo")
     
     def _import_inventory(self):
         """Importa el inventario"""
-        messagebox.showinfo("Importar Inventario", "Funcionalidad de importación en desarrollo")
+        DialogHelper.showinfo("Importar Inventario", "Funcionalidad de importación en desarrollo")
     
     def _generate_report(self):
         """Genera un reporte del inventario"""
@@ -575,4 +576,4 @@ Reporte de Inventario:
 - Fecha del Reporte: {datetime.now().strftime('%d/%m/%Y %H:%M')}
         """
         
-        messagebox.showinfo("Reporte de Inventario", report) 
+        DialogHelper.showinfo("Reporte de Inventario", report) 
