@@ -132,7 +132,7 @@ class SistemaSupermercado:
         
         # Logo container
         logo_container = ttk.Frame(header_frame, style='SidebarHeader.TFrame')
-        logo_container.pack(fill='x', padx=20, pady=25)
+        logo_container.pack(fill='x', padx=16, pady=18)
         
         # Logo
         logo_label = ttk.Label(logo_container, text="🏢", style='LogoEmpresarial.TLabel')
@@ -149,19 +149,19 @@ class SistemaSupermercado:
         
         # Separador
         separator_frame = ttk.Frame(self.sidebar, style='SeparatorEmpresarial.TFrame')
-        separator_frame.pack(fill='x', padx=20, pady=15)
+        separator_frame.pack(fill='x', padx=16, pady=12)
     
     def _crear_navegacion_sidebar(self):
         """Crea la navegación de la barra lateral"""
         nav_frame = ttk.Frame(self.sidebar, style='Sidebar.TFrame')
-        nav_frame.pack(fill='both', expand=True, padx=15, pady=20)
+        nav_frame.pack(fill='both', expand=True, padx=12, pady=16)
         
-        # Botones de menú
-        self._crear_boton_menu_empresarial(nav_frame, "Cajero", "💼", 
+        # Botones de menú con iconos mejorados
+        self._crear_boton_menu_empresarial(nav_frame, "Cajero", "💵", 
                                           lambda: self.cambiar_modulo(MODULES['CAJERO']), "cajero")
         self._crear_boton_menu_empresarial(nav_frame, "Productos", "📦", 
                                           lambda: self.cambiar_modulo(MODULES['PRODUCTOS']), "productos")
-        self._crear_boton_menu_empresarial(nav_frame, "Categorías", "📋", 
+        self._crear_boton_menu_empresarial(nav_frame, "Categorías", "📁", 
                                           lambda: self.cambiar_modulo(MODULES['CATEGORIAS']), "categorias")
         self._crear_boton_menu_empresarial(nav_frame, "Facturas", "🧾", 
                                           lambda: self.cambiar_modulo('FACTURAS'), "facturas")
@@ -169,10 +169,10 @@ class SistemaSupermercado:
     def _crear_footer_sidebar(self):
         """Crea el footer de la barra lateral"""
         footer_frame = ttk.Frame(self.sidebar, style='SidebarFooter.TFrame')
-        footer_frame.pack(fill='x', padx=20, pady=20)
+        footer_frame.pack(fill='x', padx=16, pady=16)
         
         # Separador antes del footer
-        ttk.Frame(footer_frame, style='SeparatorEmpresarial.TFrame').pack(fill='x', pady=(0, 15))
+        ttk.Frame(footer_frame, style='SeparatorEmpresarial.TFrame').pack(fill='x', pady=(0, 12))
         
         # Información corporativa
         info_frame = ttk.Frame(footer_frame, style='SidebarFooter.TFrame')
@@ -189,7 +189,7 @@ class SistemaSupermercado:
                         style='MenuEmpresarial.TButton', 
                         command=lambda: self._activar_modulo_empresarial(comando, modulo_id))
         
-        btn.pack(fill='x', ipady=12, ipadx=18)
+        btn.pack(fill='x', ipady=10, ipadx=14)
         
         # Guardar referencia para animaciones
         if not hasattr(self, 'botones_menu_empresarial'):
@@ -232,12 +232,12 @@ class SistemaSupermercado:
     
     def _crear_barra_superior(self):
         """Crea la barra superior"""
-        self.topbar = ttk.Frame(self.main_frame, height=60, style='Topbar.TFrame')
+        self.topbar = ttk.Frame(self.main_frame, height=50, style='Topbar.TFrame')
         self.topbar.grid(row=0, column=1, sticky='nsew')
         self.topbar.grid_propagate(False)
         
         topbar_content = ttk.Frame(self.topbar, style='Topbar.TFrame')
-        topbar_content.pack(fill='both', expand=True, padx=24, pady=7)
+        topbar_content.pack(fill='both', expand=True, padx=20, pady=6)
         
         # Botón toggle menú
         self.btn_toggle_menu = ttk.Button(topbar_content, text="☰",
@@ -253,13 +253,13 @@ class SistemaSupermercado:
     def _crear_area_contenido(self):
         """Crea el área de contenido principal"""
         self.content = ttk.Frame(self.main_frame, style='TFrame')
-        self.content.grid(row=1, column=1, sticky='nsew', padx=28, pady=24)
+        self.content.grid(row=1, column=1, sticky='nsew', padx=20, pady=18)
         self.content.columnconfigure(0, weight=1)
         self.content.rowconfigure(1, weight=1)
         
         # Toolbar
         self.toolbar = ttk.Frame(self.content, style='TFrame')
-        self.toolbar.grid(row=0, column=0, sticky='nsew', pady=(0, 18))
+        self.toolbar.grid(row=0, column=0, sticky='nsew', pady=(0, 14))
         
         # Título de sección
         self.section_title = ttk.Label(self.toolbar, text="Sistema de Gestión", style='Titulo.TLabel')

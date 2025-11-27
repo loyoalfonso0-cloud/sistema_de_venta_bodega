@@ -64,7 +64,7 @@ class Estilos:
         # Entries con diseño moderno y bordes redondeados
         style.configure('TEntry', 
                        font=FONTS['PRIMARY'], 
-                       padding=(12, 10), 
+                       padding=(10, 8), 
                        relief='flat', 
                        borderwidth=1,
                        fieldbackground=self.colors['CARD_BACKGROUND'])
@@ -78,7 +78,7 @@ class Estilos:
         # Combobox con diseño moderno
         style.configure('TCombobox', 
                        font=FONTS['PRIMARY'], 
-                       padding=(12, 10), 
+                       padding=(10, 8), 
                        borderwidth=1,
                        fieldbackground=self.colors['CARD_BACKGROUND'])
         style.map('TCombobox',
@@ -245,57 +245,100 @@ class Estilos:
                   foreground=[('active', 'white'),
                               ('pressed', 'white')])
         
-        # Botones de éxito
+        # Botones para diálogos personalizados
+        style.configure('Primary.TButton',
+                       font=FONTS['BUTTON'],
+                       padding=(14, 8),
+                       relief='flat',
+                       borderwidth=0,
+                       background=self.colors['PRIMARY'],
+                       foreground='white')
+        style.map('Primary.TButton',
+                  background=[('active', self.colors['PRIMARY_DARK']),
+                              ('pressed', self.colors['PRIMARY_DARK'])],
+                  foreground=[('active', 'white'),
+                              ('pressed', 'white')])
+        
+        style.configure('Secondary.TButton',
+                       font=FONTS['BUTTON'],
+                       padding=(14, 8),
+                       relief='flat',
+                       borderwidth=1,
+                       background='white',
+                       foreground=self.colors['TEXT_PRIMARY'],
+                       bordercolor=self.colors['BORDER'])
+        style.map('Secondary.TButton',
+                  background=[('active', self.colors['HOVER']),
+                              ('pressed', self.colors['ACTIVE'])],
+                  foreground=[('active', self.colors['TEXT_PRIMARY']),
+                              ('pressed', self.colors['TEXT_PRIMARY'])],
+                  bordercolor=[('active', self.colors['BORDER']),
+                               ('pressed', self.colors['BORDER'])])
+        
+        style.configure('Danger.TButton',
+                       font=FONTS['BUTTON'],
+                       padding=(14, 8),
+                       relief='flat',
+                       borderwidth=0,
+                       background='#dc3545',
+                       foreground='white')
+        style.map('Danger.TButton',
+                  background=[('active', '#c82333'),
+                              ('pressed', '#bd2130')],
+                  foreground=[('active', 'white'),
+                              ('pressed', 'white')])
+        
+        # Botones de éxito (mejorados)
         style.configure(BUTTON_STYLES['SUCCESS'], 
                        background=self.colors['SUCCESS'], 
                        foreground='white', 
                        borderwidth=0,
                        font=FONTS['BUTTON'],
-                       padding=(20, 12))
+                       padding=(16, 10))
         style.map(BUTTON_STYLES['SUCCESS'], 
                   background=[('active', self.colors['SUCCESS_DARK']),
                               ('pressed', self.colors['SUCCESS_DARK'])])
         
-        # Botones de peligro
+        # Botones de peligro (mejorados)
         style.configure(BUTTON_STYLES['DANGER'], 
                        background=self.colors['DANGER'], 
                        foreground='white', 
                        borderwidth=0,
                        font=FONTS['BUTTON'],
-                       padding=(20, 12))
+                       padding=(16, 10))
         style.map(BUTTON_STYLES['DANGER'], 
                   background=[('active', self.colors['DANGER_DARK']),
                               ('pressed', self.colors['DANGER_DARK'])])
         
-        # Botones de información
+        # Botones de información (mejorados)
         style.configure(BUTTON_STYLES['INFO'], 
                        background=self.colors['INFO'], 
                        foreground='white', 
                        borderwidth=0,
                        font=FONTS['BUTTON'],
-                       padding=(20, 12))
+                       padding=(16, 10))
         style.map(BUTTON_STYLES['INFO'], 
                   background=[('active', self.colors['INFO_DARK']),
                               ('pressed', self.colors['INFO_DARK'])])
         
-        # Botones de advertencia
+        # Botones de advertencia (mejorados)
         style.configure(BUTTON_STYLES['WARNING'], 
                        background=self.colors['WARNING'], 
                        foreground=self.colors['DARK_TEXT'], 
                        borderwidth=0,
                        font=FONTS['BUTTON'],
-                       padding=(20, 12))
+                       padding=(16, 10))
         style.map(BUTTON_STYLES['WARNING'], 
                   background=[('active', self.colors['WARNING_DARK']),
                               ('pressed', self.colors['WARNING_DARK'])])
         
-        # Botones de acento
+        # Botones de acento (mejorados)
         style.configure(BUTTON_STYLES['ACCENT'], 
                        background=self.colors['PRIMARY'], 
                        foreground='white', 
                        borderwidth=0,
                        font=FONTS['BUTTON'],
-                       padding=(20, 12))
+                       padding=(16, 10))
         style.map(BUTTON_STYLES['ACCENT'], 
                   background=[('active', self.colors['PRIMARY_DARK']),
                               ('pressed', self.colors['PRIMARY_DARK'])])
@@ -304,14 +347,14 @@ class Estilos:
         self._configurar_estilos_botones_menu(style)
     
     def _configurar_estilos_botones_menu(self, style):
-        """Configura estilos específicos para botones de menú con diseño moderno"""
-        # Menú básico con hover moderno
+        """Configura estilos específicos para botones de menú con diseño moderno mejorado"""
+        # Menú básico con hover moderno (mejorado)
         style.configure(BUTTON_STYLES['MENU'],
                        font=FONTS['MENU'],
                        background=self.colors['PRIMARY'],
                        borderwidth=0,
                        anchor='w',
-                       padding=(22, 16),
+                       padding=(18, 12),
                        relief='flat')
         
         style.configure('MenuMejoradoHover.TButton',
@@ -360,32 +403,32 @@ class Estilos:
                        padding=(25, 18),
                        relief='flat')
         
-        # Menú empresarial con diseño profesional
+        # Menú empresarial con diseño profesional mejorado
         style.configure(BUTTON_STYLES['MENU_ENTERPRISE'],
-                       font=FONTS['SUBTITLE'],
+                       font=FONTS['MENU'],
                        foreground='white',
                        background=self.colors['SIDEBAR'],
                        borderwidth=0,
                        anchor='w',
-                       padding=(20, 14),
+                       padding=(16, 12),
                        relief='flat')
         
         style.configure('MenuEmpresarialHover.TButton',
-                       font=FONTS['SUBTITLE'],
+                       font=FONTS['MENU'],
                        foreground='white',
                        background=self.colors['SIDEBAR_LIGHT'],
                        borderwidth=0,
                        anchor='w',
-                       padding=(20, 14),
+                       padding=(16, 12),
                        relief='flat')
         
         style.configure('MenuEmpresarialActivo.TButton',
-                       font=FONTS['SUBTITLE'],
+                       font=FONTS['MENU'],
                        foreground='white',
                        background=self.colors['PRIMARY'],
                        borderwidth=0,
                        anchor='w',
-                       padding=(20, 14),
+                       padding=(16, 12),
                        relief='flat')
     
     def _configurar_estilos_tablas(self, style):

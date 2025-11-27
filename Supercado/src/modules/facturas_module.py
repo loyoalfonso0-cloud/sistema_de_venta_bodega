@@ -278,11 +278,11 @@ class FacturasModule:
         if not anulada:
             btn_anular = ttk.Button(
                 frame_botones,
-                text="⚠️ Anular Factura",
+                text="⚠ Anular Factura",
                 command=lambda: self._anular_factura(ventana, factura_id),
-                width=20
+                width=16
             )
-            btn_anular.pack(side='left', padx=(10, 15))
+            btn_anular.pack(side='left', padx=(10, 12))
             
             # Configurar estilo para el botón de anular (rojo)
             try:
@@ -295,17 +295,17 @@ class FacturasModule:
             # Si está anulada, mostrar un mensaje con margen
             ttk.Label(
                 frame_botones,
-                text="Esta factura ya está anulada",
-                font=('Inter', 10),
-                foreground='red'
-            ).pack(side='left', padx=(10, 15))
+                text="⚠ Esta factura ya está anulada",
+                font=('Segoe UI', 9),
+                foreground='#dc3545'
+            ).pack(side='left', padx=(10, 12))
         
         # Botón Cerrar (siempre visible) - a la derecha con margen
         btn_cerrar = ttk.Button(
             frame_botones,
-            text="Cerrar",
+            text="✕ Cerrar",
             command=ventana.destroy,
-            width=15
+            width=12
         )
         btn_cerrar.pack(side='right', padx=(10, 10))
     

@@ -120,22 +120,22 @@ class ProductosModule:
         self.entry_buscar.pack(side='left', padx=(0, 10))
         self.entry_buscar.bind('<KeyRelease>', lambda e: self._buscar_productos())
         
-        ttk.Button(frame_busqueda, text="Limpiar", style='Advertencia.TButton',
-                  command=self._limpiar_busqueda).pack(side='left')
+        ttk.Button(frame_busqueda, text="🗑 Limpiar", style='Advertencia.TButton',
+                  command=self._limpiar_busqueda, width=10).pack(side='left', padx=(5, 0))
     
     def _crear_botones_accion(self, parent):
-        """Crea los botones de acción"""
+        """Crea los botones de acción con diseño mejorado"""
         btn_frame = ttk.Frame(parent)
-        btn_frame.grid(row=3, column=0, columnspan=2, sticky='ew', pady=(12, 0))
+        btn_frame.grid(row=3, column=0, columnspan=2, sticky='ew', pady=(10, 0))
         
-        ttk.Button(btn_frame, text="➕ Añadir Producto", style="Exito.TButton", 
-                  command=self._abrir_formulario_producto).pack(side='left', padx=5)
+        ttk.Button(btn_frame, text="➕ Añadir", style="Exito.TButton", 
+                  command=self._abrir_formulario_producto, width=12).pack(side='left', padx=(0, 4))
         ttk.Button(btn_frame, text="✏️ Editar", style="Accent.TButton", 
-                  command=self._editar_producto).pack(side='left', padx=5)
-        ttk.Button(btn_frame, text="🗑️ Eliminar", style="Peligro.TButton", 
-                  command=self._eliminar_producto).pack(side='left', padx=5)
+                  command=self._editar_producto, width=10).pack(side='left', padx=(0, 4))
+        ttk.Button(btn_frame, text="🗑 Eliminar", style="Peligro.TButton", 
+                  command=self._eliminar_producto, width=10).pack(side='left', padx=(0, 4))
         ttk.Button(btn_frame, text="🔄 Actualizar", style="Info.TButton", 
-                  command=self._cargar_productos).pack(side='left', padx=5)
+                  command=self._cargar_productos, width=12).pack(side='left', padx=(0, 4))
     
     def _cargar_productos(self, productos=None):
         """
@@ -274,7 +274,7 @@ class ProductosModule:
                 codigo_temp = f"TEMP{random.randint(100000, 999999)}"
                 var_codigo_barra.set(codigo_temp)
         
-        ttk.Button(frame_codigo, text="🎲 Generar", command=generar_codigo).grid(row=0, column=1)
+        ttk.Button(frame_codigo, text="🎲 Generar", command=generar_codigo, width=10).grid(row=0, column=1, padx=(5, 0))
 
         # Categoría (Combobox)
         ttk.Label(frame_principal, text="Categoría:", font=('Inter', 10)).grid(row=3, column=0, sticky='w', pady=(10, 5))
@@ -336,16 +336,16 @@ class ProductosModule:
 
         # Botones de acción
         frame_botones = ttk.Frame(frame_principal)
-        frame_botones.grid(row=7, column=0, columnspan=2, pady=(20, 0), sticky='ew')
+        frame_botones.grid(row=7, column=0, columnspan=2, pady=(16, 0), sticky='ew')
         
         ttk.Button(frame_botones, text="💾 Guardar", style="Exito.TButton",
                    command=lambda: self._guardar_producto(
                        ventana, producto_id, var_nombre, var_precio, var_stock, 
                        var_categoria_id, var_es_por_peso, var_precio_por_kg, var_unidad_medida, var_codigo_barra
-                   )).pack(side='right', padx=5)
+                   ), width=14).pack(side='right', padx=(8, 0))
         
-        ttk.Button(frame_botones, text="❌ Cancelar", style="Peligro.TButton",
-                  command=ventana.destroy).pack(side='right', padx=5)
+        ttk.Button(frame_botones, text="✕ Cancelar", style="Peligro.TButton",
+                  command=ventana.destroy, width=14).pack(side='right')
         
         frame_principal.columnconfigure(1, weight=1)
 

@@ -182,9 +182,10 @@ class CajeroModule:
         self.label_unidad = ttk.Label(frame_busqueda_producto, text="unidad", font=('Inter', 9), foreground='gray')
         self.label_unidad.grid(row=0, column=3, padx=(2, 0), pady=0)
         
-        # Botón de escanear
+        # Botón de escanear mejorado
         btn_escanear = ttk.Button(frame_busqueda_producto, text="📷 Escanear", 
-                                 style='Info.TButton', command=self._escanear_codigo_barras)
+                                 style='Info.TButton', command=self._escanear_codigo_barras,
+                                 width=12)
         btn_escanear.grid(row=0, column=4, padx=(5, 0))
         
         # Frame para botones de acción
@@ -335,13 +336,13 @@ class CajeroModule:
         frame_botones = ttk.Frame(parent)
         frame_botones.grid(row=2, column=0, sticky='ew', padx=20, pady=(0, 20))
         
-        # Botones apilados verticalmente
+        # Botones apilados verticalmente con iconos mejorados
         ttk.Button(frame_botones, text="✓ Generar Factura", style='Exito.TButton', 
-                  command=self._generar_factura).pack(fill='x', pady=(0, 8))
-        ttk.Button(frame_botones, text="👁 Vista Previa Factura", style='Info.TButton', 
-                  command=self._mostrar_vista_previa).pack(fill='x', pady=(0, 8))
+                  command=self._generar_factura, width=18).pack(fill='x', pady=(0, 6))
+        ttk.Button(frame_botones, text="👁 Vista Previa", style='Info.TButton', 
+                  command=self._mostrar_vista_previa, width=18).pack(fill='x', pady=(0, 6))
         ttk.Button(frame_botones, text="🧹 Limpiar Todo", style='Advertencia.TButton', 
-                  command=self._limpiar_todo).pack(fill='x')
+                  command=self._limpiar_todo, width=18).pack(fill='x')
     
     def _precargar_cache_productos(self):
         """Precarga todos los productos en cache para búsquedas más rápidas"""
@@ -973,18 +974,18 @@ class CajeroModule:
                 self._crear_tooltip(cantidad_lbl, "Cantidad fija - Usar botones +/-")
             ttk.Label(frame_tabla, text=precio_str, font=('Inter', 10), anchor='e').grid(row=i+1, column=2, padx=1)
             ttk.Label(frame_tabla, text=f"Bs {item['total_bs']:.2f}", font=('Inter', 10), anchor='e').grid(row=i+1, column=3, padx=1)
-            # Botón menos (usando functools.partial para evitar problema de closure)
-            btn_menos = ttk.Button(frame_tabla, text="➖", style='Advertencia.TButton', width=2)
+            # Botón menos mejorado
+            btn_menos = ttk.Button(frame_tabla, text="−", style='Advertencia.TButton', width=3)
             btn_menos.configure(command=self._crear_comando_disminuir(i))
-            btn_menos.grid(row=i+1, column=4, padx=(3,1))
-            # Botón más
-            btn_mas = ttk.Button(frame_tabla, text="➕", style='Exito.TButton', width=2)
+            btn_menos.grid(row=i+1, column=4, padx=(3,1), ipady=2)
+            # Botón más mejorado
+            btn_mas = ttk.Button(frame_tabla, text="+", style='Exito.TButton', width=3)
             btn_mas.configure(command=self._crear_comando_aumentar(i))
-            btn_mas.grid(row=i+1, column=5, padx=(1,3))
-            # Botón eliminar
-            btn_del = ttk.Button(frame_tabla, text="🗑️", style='Peligro.TButton', width=2)
+            btn_mas.grid(row=i+1, column=5, padx=(1,3), ipady=2)
+            # Botón eliminar mejorado
+            btn_del = ttk.Button(frame_tabla, text="🗑", style='Peligro.TButton', width=3)
             btn_del.configure(command=self._crear_comando_eliminar(i))
-            btn_del.grid(row=i+1, column=6, padx=(1,3))
+            btn_del.grid(row=i+1, column=6, padx=(1,3), ipady=2)
 
         # Si hay muchos productos, agregar un scrollbar (opcional, según tamaño)
         # Aquí se puede agregar lógica para scroll si se desea

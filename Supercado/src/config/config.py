@@ -18,13 +18,13 @@ APP_VERSION = "2.0.1"
 APP_AUTHOR = "Sistema de Supermercado"
 
 # Configuración de la ventana principal
-WINDOW_WIDTH = 1200
-WINDOW_HEIGHT = 700
-WINDOW_MIN_WIDTH = 1024
-WINDOW_MIN_HEIGHT = 600
+WINDOW_WIDTH = 1000
+WINDOW_HEIGHT = 650
+WINDOW_MIN_WIDTH = 900
+WINDOW_MIN_HEIGHT = 550
 
 # Configuración de la barra lateral
-SIDEBAR_WIDTH = 250
+SIDEBAR_WIDTH = 200
 
 # Configuración de la base de datos
 DATABASE_NAME = "supermercado.db"
@@ -53,9 +53,9 @@ ANIMATION_DURATION = 300  # milisegundos
 HOVER_DELAY = 150  # milisegundos
 TRANSITION_DURATION = 200  # milisegundos
 SHADOW_BLUR = 10  # píxeles
-BORDER_RADIUS = 8  # píxeles
-CARD_PADDING = 20  # píxeles
-BUTTON_BORDER_RADIUS = 6  # píxeles
+BORDER_RADIUS = 6  # píxeles
+CARD_PADDING = 16  # píxeles
+BUTTON_BORDER_RADIUS = 4  # píxeles
 
 # Configuración de debounce
 DEBOUNCE_AUTOCOMPLETE = 300  # milisegundos
@@ -168,24 +168,24 @@ COLORS_DARK = {
     'SHADOW_XL': "0 20px 25px -5px rgba(0, 0, 0, 0.4), 0 10px 10px -5px rgba(0, 0, 0, 0.3)"
 }
 
-# Configuración de fuentes (diseño profesional moderno)
+# Configuración de fuentes (diseño profesional moderno - compacto)
 FONTS = {
-    'PRIMARY': ('Segoe UI', 11),
-    'SECONDARY': ('Segoe UI', 10),
-    'TITLE': ('Segoe UI', 24, 'bold'),
-    'SUBTITLE': ('Segoe UI', 14, 'bold'),
-    'BUTTON': ('Segoe UI', 11, 'bold'),
-    'MENU': ('Segoe UI', 13, 'bold'),
-    'SIDEBAR_TITLE': ('Segoe UI', 18, 'bold'),
-    'SIDEBAR_LOGO': ('Segoe UI', 36, 'bold'),
-    'CARD_TITLE': ('Segoe UI', 16, 'bold'),
-    'CARD_SUBTITLE': ('Segoe UI', 12),
-    'STATS_LARGE': ('Segoe UI', 32, 'bold'),
-    'STATS_MEDIUM': ('Segoe UI', 20, 'bold'),
-    'STATS_SMALL': ('Segoe UI', 14, 'bold'),
-    'ICON': ('Segoe UI', 16),
-    'CODE': ('Consolas', 10),
-    'DISPLAY': ('Segoe UI', 48, 'bold')
+    'PRIMARY': ('Segoe UI', 10),
+    'SECONDARY': ('Segoe UI', 9),
+    'TITLE': ('Segoe UI', 20, 'bold'),
+    'SUBTITLE': ('Segoe UI', 12, 'bold'),
+    'BUTTON': ('Segoe UI', 10, 'bold'),
+    'MENU': ('Segoe UI', 11, 'bold'),
+    'SIDEBAR_TITLE': ('Segoe UI', 16, 'bold'),
+    'SIDEBAR_LOGO': ('Segoe UI', 28, 'bold'),
+    'CARD_TITLE': ('Segoe UI', 14, 'bold'),
+    'CARD_SUBTITLE': ('Segoe UI', 11),
+    'STATS_LARGE': ('Segoe UI', 28, 'bold'),
+    'STATS_MEDIUM': ('Segoe UI', 18, 'bold'),
+    'STATS_SMALL': ('Segoe UI', 12, 'bold'),
+    'ICON': ('Segoe UI', 14),
+    'CODE': ('Consolas', 9),
+    'DISPLAY': ('Segoe UI', 40, 'bold')
 }
 
 # Configuración de estilos de botones (diseño profesional moderno)
@@ -261,12 +261,12 @@ INVOICE_FILE_EXTENSIONS = [".txt", ".pdf"]
 # Configuración de exportación de gráficos
 GRAPH_EXPORT_EXTENSIONS = [".png", ".pdf", ".jpg"]
 
-# Configuración de iconos y elementos visuales
+# Configuración de iconos y elementos visuales (mejorados)
 ICONS = {
     'HOME': '🏠',
     'PRODUCTS': '📦',
-    'CATEGORIES': '📂',
-    'CASHIER': '💳',
+    'CATEGORIES': '📁',
+    'CASHIER': '💵',
     'ACCOUNTING': '📊',
     'SETTINGS': '⚙️',
     'USER': '👤',
@@ -279,15 +279,15 @@ ICONS = {
     'EXPORT': '📤',
     'IMPORT': '📥',
     'REFRESH': '🔄',
-    'CLOSE': '❌',
-    'SUCCESS': '✅',
-    'ERROR': '❌',
-    'WARNING': '⚠️',
-    'INFO': 'ℹ️',
+    'CLOSE': '✕',
+    'SUCCESS': '✓',
+    'ERROR': '✕',
+    'WARNING': '⚠',
+    'INFO': 'ℹ',
     'MONEY': '💰',
     'CHART': '📈',
     'CALENDAR': '📅',
-    'CLOCK': '🕒',
+    'CLOCK': '🕐',
     'SHOPPING_CART': '🛒',
     'RECEIPT': '🧾',
     'INVENTORY': '📋',
@@ -297,7 +297,15 @@ ICONS = {
     'THEME': '🎨',
     'LANGUAGE': '🌐',
     'HELP': '❓',
-    'ABOUT': 'ℹ️'
+    'ABOUT': 'ℹ',
+    'SCAN': '📷',
+    'PREVIEW': '👁',
+    'CLEAR': '🧹',
+    'INCREASE': '▲',
+    'DECREASE': '▼',
+    'CANCEL': '✕',
+    'CONFIRM': '✓',
+    'ANNULLED': '⚠'
 }
 
 # Configuración de validación

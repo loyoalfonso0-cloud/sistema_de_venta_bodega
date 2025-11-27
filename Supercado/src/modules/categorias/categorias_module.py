@@ -102,22 +102,22 @@ class CategoriasModule:
         self.entry_buscar.pack(side='left', padx=(0, 10))
         self.entry_buscar.bind('<KeyRelease>', lambda e: self._buscar_categorias())
         
-        ttk.Button(frame_busqueda, text="Limpiar", style='Advertencia.TButton',
-                  command=self._limpiar_busqueda).pack(side='left')
+        ttk.Button(frame_busqueda, text="🗑 Limpiar", style='Advertencia.TButton',
+                  command=self._limpiar_busqueda, width=10).pack(side='left', padx=(5, 0))
     
     def _crear_botones_accion(self, parent):
-        """Crea los botones de acción"""
+        """Crea los botones de acción con diseño mejorado"""
         btn_frame = ttk.Frame(parent)
-        btn_frame.grid(row=3, column=0, columnspan=2, sticky='ew', pady=(12, 0))
+        btn_frame.grid(row=3, column=0, columnspan=2, sticky='ew', pady=(10, 0))
         
-        ttk.Button(btn_frame, text="➕ Añadir Categoría", style="Exito.TButton", 
-                  command=self._abrir_formulario_categoria).pack(side='left', padx=5)
+        ttk.Button(btn_frame, text="➕ Añadir", style="Exito.TButton", 
+                  command=self._abrir_formulario_categoria, width=12).pack(side='left', padx=(0, 4))
         ttk.Button(btn_frame, text="✏️ Editar", style="Accent.TButton", 
-                  command=self._editar_categoria).pack(side='left', padx=5)
-        ttk.Button(btn_frame, text="🗑️ Eliminar", style="Peligro.TButton", 
-                  command=self._eliminar_categoria).pack(side='left', padx=5)
+                  command=self._editar_categoria, width=10).pack(side='left', padx=(0, 4))
+        ttk.Button(btn_frame, text="🗑 Eliminar", style="Peligro.TButton", 
+                  command=self._eliminar_categoria, width=10).pack(side='left', padx=(0, 4))
         ttk.Button(btn_frame, text="🔄 Actualizar", style="Info.TButton", 
-                  command=self._cargar_categorias).pack(side='left', padx=5)
+                  command=self._cargar_categorias, width=12).pack(side='left', padx=(0, 4))
     
     def _cargar_categorias(self):
         """Carga todas las categorías en la tabla"""
@@ -246,13 +246,13 @@ class CategoriasModule:
         frame_botones = ttk.Frame(frame_principal)
         frame_botones.pack(fill='x', pady=(10, 0))
         
-        ttk.Button(frame_botones, text="Guardar", style="Exito.TButton",
+        ttk.Button(frame_botones, text="💾 Guardar", style="Exito.TButton",
                   command=lambda: self._guardar_categoria(
                       ventana, categoria_id, var_nombre
-                  )).pack(side='left', padx=(0, 10))
+                  ), width=14).pack(side='right', padx=(8, 0))
         
-        ttk.Button(frame_botones, text="Cancelar", style="Peligro.TButton",
-                  command=ventana.destroy).pack(side='left')
+        ttk.Button(frame_botones, text="✕ Cancelar", style="Peligro.TButton",
+                  command=ventana.destroy, width=14).pack(side='right')
         
         # Evento Enter para guardar
         entry_nombre.bind('<Return>', lambda e: self._guardar_categoria(

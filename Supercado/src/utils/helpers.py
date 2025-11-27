@@ -139,48 +139,78 @@ class DialogHelper:
     
     @staticmethod
     def showinfo(title, message, parent=None):
-        """Muestra un diálogo de información centrado"""
-        root = parent if parent else tk._default_root
-        if root:
-            root.update_idletasks()
-            DialogHelper._centrar_dialogo_messagebox(parent)
-        return messagebox.showinfo(title, message, parent=parent)
+        """Muestra un diálogo de información centrado con diseño profesional"""
+        try:
+            from ui.dialog import InfoDialog
+            dialog = InfoDialog(parent or tk._default_root, title, message, icon='info')
+            return dialog.show()
+        except Exception:
+            # Fallback a messagebox estándar
+            root = parent if parent else tk._default_root
+            if root:
+                root.update_idletasks()
+                DialogHelper._centrar_dialogo_messagebox(parent)
+            return messagebox.showinfo(title, message, parent=parent)
     
     @staticmethod
     def showwarning(title, message, parent=None):
-        """Muestra un diálogo de advertencia centrado"""
-        root = parent if parent else tk._default_root
-        if root:
-            root.update_idletasks()
-            DialogHelper._centrar_dialogo_messagebox(parent)
-        return messagebox.showwarning(title, message, parent=parent)
+        """Muestra un diálogo de advertencia centrado con diseño profesional"""
+        try:
+            from ui.dialog import InfoDialog
+            dialog = InfoDialog(parent or tk._default_root, title, message, icon='warning')
+            return dialog.show()
+        except Exception:
+            # Fallback a messagebox estándar
+            root = parent if parent else tk._default_root
+            if root:
+                root.update_idletasks()
+                DialogHelper._centrar_dialogo_messagebox(parent)
+            return messagebox.showwarning(title, message, parent=parent)
     
     @staticmethod
     def showerror(title, message, parent=None):
-        """Muestra un diálogo de error centrado"""
-        root = parent if parent else tk._default_root
-        if root:
-            root.update_idletasks()
-            DialogHelper._centrar_dialogo_messagebox(parent)
-        return messagebox.showerror(title, message, parent=parent)
+        """Muestra un diálogo de error centrado con diseño profesional"""
+        try:
+            from ui.dialog import InfoDialog
+            dialog = InfoDialog(parent or tk._default_root, title, message, icon='error')
+            return dialog.show()
+        except Exception:
+            # Fallback a messagebox estándar
+            root = parent if parent else tk._default_root
+            if root:
+                root.update_idletasks()
+                DialogHelper._centrar_dialogo_messagebox(parent)
+            return messagebox.showerror(title, message, parent=parent)
     
     @staticmethod
     def askyesno(title, message, parent=None):
-        """Muestra un diálogo de pregunta sí/no centrado"""
-        root = parent if parent else tk._default_root
-        if root:
-            root.update_idletasks()
-            DialogHelper._centrar_dialogo_messagebox(parent)
-        return messagebox.askyesno(title, message, parent=parent)
+        """Muestra un diálogo de confirmación centrado con diseño profesional"""
+        try:
+            from ui.dialog import ConfirmDialog
+            dialog = ConfirmDialog(parent or tk._default_root, title, message, icon='question')
+            return dialog.show()
+        except Exception:
+            # Fallback a messagebox estándar
+            root = parent if parent else tk._default_root
+            if root:
+                root.update_idletasks()
+                DialogHelper._centrar_dialogo_messagebox(parent)
+            return messagebox.askyesno(title, message, parent=parent)
     
     @staticmethod
     def askquestion(title, message, parent=None):
-        """Muestra un diálogo de pregunta centrado"""
-        root = parent if parent else tk._default_root
-        if root:
-            root.update_idletasks()
-            DialogHelper._centrar_dialogo_messagebox(parent)
-        return messagebox.askquestion(title, message, parent=parent)
+        """Muestra un diálogo de pregunta centrado con diseño profesional"""
+        try:
+            from ui.dialog import ConfirmDialog
+            dialog = ConfirmDialog(parent or tk._default_root, title, message, icon='question')
+            return dialog.show()
+        except Exception:
+            # Fallback a messagebox estándar
+            root = parent if parent else tk._default_root
+            if root:
+                root.update_idletasks()
+                DialogHelper._centrar_dialogo_messagebox(parent)
+            return messagebox.askquestion(title, message, parent=parent)
 
 class ImageHelper:
     """Clase para manejar operaciones con imágenes"""
