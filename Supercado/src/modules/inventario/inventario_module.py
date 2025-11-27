@@ -23,7 +23,7 @@ OPENPYXL_AVAILABLE = False
 try:
     from reportlab.lib import colors
     from reportlab.lib.pagesizes import letter, A4
-    from reportlab.platypus import SimpleDocTemplate, Table, TableStyle, Paragraph, Spacer
+    from reportlab.platypus import SimpleDocTemplate, Table, TableStyle, Paragraph, Spacer, HRFlowable
     from reportlab.lib.styles import getSampleStyleSheet, ParagraphStyle
     from reportlab.lib.units import inch
     REPORTLAB_AVAILABLE = True
@@ -222,6 +222,7 @@ class InventarioModule:
         self.tree_inventario.tag_configure('disponible', foreground='#10B981')
         self.tree_inventario.tag_configure('bajo_stock', foreground='#F59E0B')
         self.tree_inventario.tag_configure('agotado', foreground='#EF4444')
+        self.tree_inventario.tag_configure('inactivo', foreground='#94A3B8')
         self.tree_inventario.tag_configure('reciente', background='#EEF2FF')
     
     def _cargar_inventario(self):
@@ -250,9 +251,13 @@ class InventarioModule:
                 precio = producto[2]
                 stock = producto[3]
                 categoria = producto[5] if len(producto) > 5 else "Sin categoría"
+                activo = producto[11] if len(producto) > 11 else 1  # activo es el último campo
                 
-                # Determinar estado
-                if stock == 0:
+                # Determinar estado (prioridad: inactivo > agotado > bajo stock > disponible)
+                if activo == 0:
+                    estado = "Inactivo"
+                    tag = 'inactivo'
+                elif stock == 0:
                     estado = "Agotado"
                     tag = 'agotado'
                 elif stock <= 10:
@@ -358,8 +363,42 @@ class InventarioModule:
             if not filename:
                 return
             
-            # Crear documento PDF
-            doc = SimpleDocTemplate(filename, pagesize=A4)
+            # Obtener estadísticas para el footer
+            productos = self.db_manager.get_products()
+            total_productos = len(productos)
+            productos_disponibles = sum(1 for p in productos if p[3] > 0)
+            
+            # Crear documento PDF con función de footer
+            def footer_canvas(canvas, doc):
+                """Función para dibujar el footer con estadísticas"""
+                # Obtener dimensiones de la página
+                page_width, page_height = A4
+                margin = 1 * inch
+                
+                # Posición del footer (1 cm desde abajo)
+                footer_y = margin
+                
+                # Línea separadora
+                canvas.setStrokeColor(colors.HexColor('#E2E8F0'))
+                canvas.setLineWidth(1)
+                canvas.line(margin, footer_y + 0.3*inch, page_width - margin, footer_y + 0.3*inch)
+                
+                # Texto del footer
+                canvas.setFont('Helvetica', 9)
+                canvas.setFillColor(colors.HexColor('#64748B'))
+                
+                # Resumen
+                resumen_text = f"Resumen: Total de productos: {total_productos} | Productos disponibles: {productos_disponibles}"
+                canvas.drawString(margin, footer_y, resumen_text)
+                
+                # Fecha en el footer (derecha)
+                fecha_text = f"Fecha: {datetime.now().strftime('%d/%m/%Y %H:%M:%S')}"
+                text_width = canvas.stringWidth(fecha_text, 'Helvetica', 9)
+                canvas.drawString(page_width - margin - text_width, footer_y, fecha_text)
+            
+            doc = SimpleDocTemplate(filename, pagesize=A4, 
+                                   leftMargin=1*inch, rightMargin=1*inch,
+                                   topMargin=1*inch, bottomMargin=1.2*inch)
             elements = []
             
             # Estilos
@@ -376,58 +415,81 @@ class InventarioModule:
             # Título
             title = Paragraph("Reporte de Inventario", title_style)
             elements.append(title)
-            elements.append(Spacer(1, 0.2*inch))
+            elements.append(Spacer(1, 0.15*inch))
             
-            # Fecha
-            fecha_text = f"Fecha: {datetime.now().strftime('%d/%m/%Y %H:%M:%S')}"
-            fecha_para = Paragraph(fecha_text, styles['Normal'])
-            elements.append(fecha_para)
-            elements.append(Spacer(1, 0.2*inch))
+            # Ya no mostramos la fecha aquí, va en el footer
             
-            # Preparar datos de la tabla
+            # Preparar datos de la tabla con formato mejorado
             tabla_datos = [['ID', 'Producto', 'Categoría', 'Stock', 'Precio', 'Estado']]
             
             for item in datos:
+                # Extraer solo el número del precio (sin "Bs ")
+                precio_limpio = item['precio'].replace('Bs ', '').replace(',', '')
                 tabla_datos.append([
                     str(item['id']),
                     item['producto'],
                     item['categoria'],
                     str(item['stock']),
-                    item['precio'],
+                    f"Bs {precio_limpio}",
                     item['estado']
                 ])
             
-            # Crear tabla
-            tabla = Table(tabla_datos, colWidths=[0.5*inch, 2.5*inch, 1.5*inch, 0.8*inch, 1*inch, 1*inch])
+            # Calcular anchos de columna proporcionales (A4 width = 8.27 inch)
+            # Dejando márgenes laterales de 1 inch cada uno = 6.27 inch disponibles
+            col_widths = [
+                0.6*inch,   # ID
+                2.8*inch,   # Producto
+                1.4*inch,   # Categoría
+                0.7*inch,   # Stock
+                1.0*inch,   # Precio
+                1.0*inch    # Estado
+            ]
             
-            # Estilo de la tabla
+            # Crear tabla
+            tabla = Table(tabla_datos, colWidths=col_widths, repeatRows=1)
+            
+            # Estilo de la tabla mejorado
             tabla_style = TableStyle([
+                # Encabezado
                 ('BACKGROUND', (0, 0), (-1, 0), colors.HexColor('#3B82F6')),
                 ('TEXTCOLOR', (0, 0), (-1, 0), colors.whitesmoke),
-                ('ALIGN', (0, 0), (-1, -1), 'LEFT'),
+                ('ALIGN', (0, 0), (-1, 0), 'CENTER'),
                 ('FONTNAME', (0, 0), (-1, 0), 'Helvetica-Bold'),
-                ('FONTSIZE', (0, 0), (-1, 0), 10),
+                ('FONTSIZE', (0, 0), (-1, 0), 11),
                 ('BOTTOMPADDING', (0, 0), (-1, 0), 12),
-                ('BACKGROUND', (0, 1), (-1, -1), colors.beige),
+                ('TOPPADDING', (0, 0), (-1, 0), 12),
+                
+                # Datos - alineación específica por columna
+                ('ALIGN', (0, 1), (0, -1), 'CENTER'),  # ID centrado
+                ('ALIGN', (1, 1), (1, -1), 'LEFT'),     # Producto izquierda
+                ('ALIGN', (2, 1), (2, -1), 'LEFT'),     # Categoría izquierda
+                ('ALIGN', (3, 1), (3, -1), 'CENTER'),   # Stock centrado
+                ('ALIGN', (4, 1), (4, -1), 'RIGHT'),    # Precio derecha
+                ('ALIGN', (5, 1), (5, -1), 'CENTER'),   # Estado centrado
+                
+                # Estilo de datos
+                ('BACKGROUND', (0, 1), (-1, -1), colors.white),
                 ('TEXTCOLOR', (0, 1), (-1, -1), colors.black),
                 ('FONTNAME', (0, 1), (-1, -1), 'Helvetica'),
                 ('FONTSIZE', (0, 1), (-1, -1), 9),
-                ('GRID', (0, 0), (-1, -1), 1, colors.grey),
-                ('ROWBACKGROUNDS', (0, 1), (-1, -1), [colors.white, colors.lightgrey])
+                ('TOPPADDING', (0, 1), (-1, -1), 8),
+                ('BOTTOMPADDING', (0, 1), (-1, -1), 8),
+                ('LEFTPADDING', (0, 0), (-1, -1), 8),
+                ('RIGHTPADDING', (0, 0), (-1, -1), 8),
+                
+                # Bordes
+                ('GRID', (0, 0), (-1, -1), 0.5, colors.HexColor('#E2E8F0')),
+                ('LINEBELOW', (0, 0), (-1, 0), 2, colors.HexColor('#1E40AF')),
+                
+                # Filas alternadas
+                ('ROWBACKGROUNDS', (0, 1), (-1, -1), [colors.white, colors.HexColor('#F8FAFC')])
             ])
             
             tabla.setStyle(tabla_style)
             elements.append(tabla)
             
-            # Estadísticas
-            elementos_stats = self._obtener_estadisticas_para_pdf()
-            if elementos_stats:
-                elements.append(Spacer(1, 0.3*inch))
-                for stat in elementos_stats:
-                    elements.append(stat)
-            
-            # Generar PDF
-            doc.build(elements)
+            # Generar PDF con footer
+            doc.build(elements, onFirstPage=footer_canvas, onLaterPages=footer_canvas)
             
             DialogHelper.showinfo(
                 "Exportación Exitosa",
@@ -517,10 +579,6 @@ class InventarioModule:
             ws.column_dimensions['E'].width = 15
             ws.column_dimensions['F'].width = 18
             
-            # Agregar información adicional
-            ws.cell(row=len(datos) + 3, column=1, value="Fecha de Exportación:").font = Font(bold=True)
-            ws.cell(row=len(datos) + 3, column=2, value=datetime.now().strftime('%d/%m/%Y %H:%M:%S'))
-            
             # Guardar
             wb.save(filename)
             
@@ -533,21 +591,7 @@ class InventarioModule:
             DialogHelper.showerror("Error al Exportar", f"No se pudo exportar a Excel:\n{e}")
     
     def _obtener_estadisticas_para_pdf(self):
-        """Obtiene las estadísticas formateadas para PDF"""
-        try:
-            productos = self.db_manager.get_products()
-            total = len(productos)
-            disponibles = sum(1 for p in productos if p[3] > 0)
-            
-            styles = getSampleStyleSheet()
-            stats = []
-            
-            stats.append(Paragraph("<b>Resumen:</b>", styles['Heading2']))
-            stats.append(Spacer(1, 0.1*inch))
-            stats.append(Paragraph(f"Total de productos: <b>{total}</b>", styles['Normal']))
-            stats.append(Paragraph(f"Productos disponibles: <b>{disponibles}</b>", styles['Normal']))
-            
-            return stats
-        except:
-            return []
+        """Obtiene las estadísticas formateadas para PDF (ya no se usa, se muestra en footer)"""
+        # Este método ya no se usa, las estadísticas se muestran en el footer
+        return []
 

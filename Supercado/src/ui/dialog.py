@@ -60,6 +60,10 @@ class ProfessionalDialog:
         
         # Frame de botones (se crea en subclases)
         self.button_frame = None
+        
+        # Configurar el main_frame para que use grid y permita mejor control
+        self.main_frame.columnconfigure(0, weight=1)
+        self.main_frame.rowconfigure(1, weight=1)  # content_frame puede expandirse
     
     def _crear_header(self, title):
         """Crea el header del diálogo"""
@@ -258,9 +262,9 @@ class FormDialog(ProfessionalDialog):
         self._cerrar()
 
 
-class ConfirmDialog(ProfessionalDialog):
+class ConfirmDialog:
     """
-    Diálogo de confirmación con diseño profesional moderno.
+    Diálogo de confirmación simple estilo modal.
     """
     
     def __init__(self, parent, title, message, icon='question'):
@@ -273,86 +277,98 @@ class ConfirmDialog(ProfessionalDialog):
             message: Mensaje a mostrar
             icon: Tipo de icono ('question', 'warning', 'error', 'info')
         """
-        # Calcular altura dinámica según el mensaje
+        self.result = None
+        
+        # Crear ventana modal simple
+        self.dialog = tk.Toplevel(parent)
+        self.dialog.title(title)
+        
+        # Calcular altura dinámica según el mensaje (más compacto)
         lineas = len(message.split('\n'))
-        altura_base = 280  # Aumentada para asegurar que los botones sean visibles
-        altura_extra = max(0, (lineas - 2) * 25)
+        altura_base = 220  # Aumentada para que los botones se vean completos
+        altura_extra = max(0, (lineas - 1) * 22)  # Espacio por línea
         altura = altura_base + altura_extra
         
-        super().__init__(parent, title, width=500, height=altura, resizable=False)
+        self.dialog.geometry(f"420x{altura}")
+        self.dialog.grab_set()
+        self.dialog.resizable(False, False)
+        self.dialog.transient(parent)
         
-        # Frame de contenido del mensaje (sin expand para que los botones quepan)
-        msg_frame = ttk.Frame(self.content_frame, style='Card.TFrame')
-        msg_frame.pack(fill='x', pady=16)
+        # Centrar la ventana
+        from utils.helpers import DialogHelper
+        DialogHelper.centrar_ventana(self.dialog, parent)
         
-        # Contenedor del icono con fondo circular (solo para warning/error)
-        if icon in ['warning', 'error']:
-            icon_color = '#F59E0B' if icon == 'warning' else '#EF4444'
-            icon_container = tk.Frame(
-                msg_frame,
-                bg=icon_color,
-                width=70,
-                height=70,
-                relief='flat'
-            )
-            icon_container.pack(pady=(0, 16))
-            icon_container.pack_propagate(False)
-            
-            icon_text = '⚠' if icon == 'warning' else '✕'
-            icon_label = tk.Label(
-                icon_container,
-                text=icon_text,
-                font=('Segoe UI', 40, 'bold'),
-                bg=icon_color,
-                fg='#ffffff'
-            )
-            icon_label.pack(expand=True)
-        else:
-            # Icono normal para question/info
-            icon_text = {
-                'question': '❓',
-                'info': 'ℹ️'
-            }.get(icon, '❓')
-            
-            icon_label = tk.Label(
-                msg_frame,
-                text=icon_text,
-                font=('Segoe UI', 36),
-                bg='#ffffff',
-                fg='#3B82F6' if icon == 'question' else '#495057'
-            )
-            icon_label.pack(pady=(0, 16))
+        # Frame principal con márgenes adecuados
+        frame_principal = ttk.Frame(self.dialog, padding=24)
+        frame_principal.pack(expand=True, fill="both")
         
-        # Mensaje con mejor formato
+        # Icono más pequeño y compacto
+        icon_text = {
+            'question': '❓',
+            'warning': '⚠',
+            'error': '✕',
+            'info': 'ℹ️'
+        }.get(icon, '❓')
+        
+        icon_color = {
+            'question': '#3B82F6',
+            'warning': '#F59E0B',
+            'error': '#EF4444',
+            'info': '#06B6D4'
+        }.get(icon, '#3B82F6')
+        
+        icon_label = tk.Label(
+            frame_principal,
+            text=icon_text,
+            font=('Segoe UI', 28),
+            fg=icon_color
+        )
+        icon_label.pack(pady=(0, 12))
+        
+        # Mensaje con márgenes y wrap ajustado
         msg_label = tk.Label(
-            msg_frame,
+            frame_principal,
             text=message,
-            font=('Segoe UI', 11),
-            bg='#ffffff',
-            fg='#1E293B',
-            wraplength=420,
+            font=('Segoe UI', 10),
+            wraplength=340,  # Ajustado para el ancho del diálogo
             justify='center'
         )
         msg_label.pack(pady=(0, 20))
         
-        # Botones con mejor diseño - asegurar que se creen después del mensaje
-        self._crear_botones([
-            ('Cancelar', self._no, 'secondary'),
-            ('Confirmar', self._si, 'primary')
-        ])
+        # Botones con márgenes adecuados - más espacio para que se vean completos
+        frame_botones = ttk.Frame(frame_principal)
+        frame_botones.pack(fill='x', pady=(12, 0))
         
-        # Forzar actualización para asegurar que los botones sean visibles
-        self.dialog.update_idletasks()
+        ttk.Button(
+            frame_botones,
+            text="Aceptar",
+            style="Exito.TButton",
+            command=self._si,
+            width=12
+        ).pack(side='right', padx=(6, 0))
+        
+        ttk.Button(
+            frame_botones,
+            text="Cancelar",
+            style="Peligro.TButton",
+            command=self._no,
+            width=12
+        ).pack(side='right')
     
     def _si(self):
         """Confirma la acción"""
         self.result = True
-        self._cerrar()
+        self.dialog.destroy()
     
     def _no(self):
         """Cancela la acción"""
         self.result = False
-        self._cerrar()
+        self.dialog.destroy()
+    
+    def show(self):
+        """Muestra el diálogo y espera respuesta"""
+        self.dialog.wait_window()
+        return self.result if self.result is not None else False
 
 
 class InfoDialog(ProfessionalDialog):

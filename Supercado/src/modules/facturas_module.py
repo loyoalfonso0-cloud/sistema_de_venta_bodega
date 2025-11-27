@@ -9,10 +9,23 @@ Versión: 1.0.0
 """
 
 import tkinter as tk
-from tkinter import ttk
+from tkinter import ttk, filedialog
+from datetime import datetime
 from utils.helpers import DialogHelper
 from .facturas import obtener_facturas, obtener_factura
 from database.database_manager import DatabaseManager
+
+# Importaciones opcionales para exportación PDF
+REPORTLAB_AVAILABLE = False
+try:
+    from reportlab.lib import colors
+    from reportlab.lib.pagesizes import A4
+    from reportlab.platypus import SimpleDocTemplate, Table, TableStyle, Paragraph, Spacer, HRFlowable
+    from reportlab.lib.styles import getSampleStyleSheet, ParagraphStyle
+    from reportlab.lib.units import inch
+    REPORTLAB_AVAILABLE = True
+except ImportError:
+    REPORTLAB_AVAILABLE = False
 
 class FacturasModule:
     """
@@ -291,6 +304,15 @@ class FacturasModule:
                 btn_anular.configure(style='Danger.TButton')
             except:
                 pass  # Si no se puede configurar el estilo, usar el predeterminado
+            
+            # Botón Imprimir PDF - al lado del botón anular
+            btn_imprimir = ttk.Button(
+                frame_botones,
+                text="📄 Imprimir PDF",
+                command=lambda: self._exportar_factura_pdf(factura, detalles, factura_id, anulada),
+                width=16
+            )
+            btn_imprimir.pack(side='left', padx=(0, 12))
         else:
             # Si está anulada, mostrar un mensaje con margen
             ttk.Label(
@@ -299,6 +321,15 @@ class FacturasModule:
                 font=('Segoe UI', 9),
                 foreground='#dc3545'
             ).pack(side='left', padx=(10, 12))
+            
+            # Botón Imprimir PDF - también disponible para facturas anuladas
+            btn_imprimir = ttk.Button(
+                frame_botones,
+                text="📄 Imprimir PDF",
+                command=lambda: self._exportar_factura_pdf(factura, detalles, factura_id, anulada),
+                width=16
+            )
+            btn_imprimir.pack(side='left', padx=(0, 12))
         
         # Botón Cerrar (siempre visible) - a la derecha con margen
         btn_cerrar = ttk.Button(
@@ -329,3 +360,165 @@ class FacturasModule:
             self._cargar_facturas()  # Recargar la lista de facturas
         except Exception as e:
             DialogHelper.showerror("Error", f"No se pudo anular la factura: {e}")
+    
+    def _exportar_factura_pdf(self, factura, detalles, factura_id, anulada):
+        """Exporta la factura a PDF"""
+        if not REPORTLAB_AVAILABLE:
+            DialogHelper.showwarning(
+                "Biblioteca Requerida",
+                "Para exportar a PDF necesita instalar reportlab.\n\n"
+                "Instale con: pip install reportlab"
+            )
+            return
+        
+        try:
+            # Solicitar ubicación de guardado
+            fecha_str = datetime.now().strftime("%Y%m%d_%H%M%S")
+            filename = filedialog.asksaveasfilename(
+                defaultextension=".pdf",
+                filetypes=[("PDF", "*.pdf")],
+                initialfile=f"factura_{factura_id}_{fecha_str}.pdf",
+                title="Guardar Factura como PDF"
+            )
+            
+            if not filename:
+                return
+            
+            # Crear documento PDF
+            doc = SimpleDocTemplate(filename, pagesize=A4,
+                                   leftMargin=1*inch, rightMargin=1*inch,
+                                   topMargin=1*inch, bottomMargin=1*inch)
+            elements = []
+            
+            # Estilos
+            styles = getSampleStyleSheet()
+            title_style = ParagraphStyle(
+                'CustomTitle',
+                parent=styles['Heading1'],
+                fontSize=20,
+                textColor=colors.HexColor('#1E293B'),
+                spaceAfter=20,
+                alignment=1  # Centrado
+            )
+            
+            # Título
+            title = Paragraph(f"FACTURA #{factura_id}", title_style)
+            elements.append(title)
+            elements.append(Spacer(1, 0.2*inch))
+            
+            # Estado de la factura
+            estado_texto = "⚠️ FACTURA ANULADA" if anulada else "✓ FACTURA VENDIDA"
+            estado_color = colors.HexColor('#EF4444') if anulada else colors.HexColor('#10B981')
+            estado_style = ParagraphStyle(
+                'EstadoStyle',
+                parent=styles['Heading2'],
+                fontSize=12,
+                textColor=estado_color,
+                alignment=1,
+                spaceAfter=15
+            )
+            estado_para = Paragraph(estado_texto, estado_style)
+            elements.append(estado_para)
+            elements.append(Spacer(1, 0.15*inch))
+            
+            # Información de la factura
+            info_style = ParagraphStyle(
+                'InfoStyle',
+                parent=styles['Normal'],
+                fontSize=10,
+                textColor=colors.HexColor('#64748B'),
+                spaceAfter=10
+            )
+            info_text = f"Fecha: {factura['fecha']}<br/>Cajero: {factura['cajero']}"
+            info_para = Paragraph(info_text, info_style)
+            elements.append(info_para)
+            elements.append(Spacer(1, 0.2*inch))
+            
+            # Línea separadora
+            elements.append(HRFlowable(width="100%", thickness=1, color=colors.HexColor('#E2E8F0')))
+            elements.append(Spacer(1, 0.15*inch))
+            
+            # Tabla de detalles
+            tabla_datos = [['Producto', 'Cantidad', 'Precio Unit. (Bs)', 'Subtotal (Bs)']]
+            
+            for detalle in detalles:
+                tabla_datos.append([
+                    detalle['producto'],
+                    f"{detalle['cantidad']:.2f}",
+                    f"{detalle['precio_unitario']:.2f}",
+                    f"{detalle['subtotal']:.2f}"
+                ])
+            
+            # Anchos de columna
+            col_widths = [
+                3.0*inch,   # Producto
+                0.9*inch,   # Cantidad
+                1.3*inch,   # Precio Unit.
+                1.3*inch    # Subtotal
+            ]
+            
+            # Crear tabla
+            tabla = Table(tabla_datos, colWidths=col_widths, repeatRows=1)
+            
+            # Estilo de la tabla
+            tabla_style = TableStyle([
+                # Encabezado
+                ('BACKGROUND', (0, 0), (-1, 0), colors.HexColor('#3B82F6')),
+                ('TEXTCOLOR', (0, 0), (-1, 0), colors.whitesmoke),
+                ('ALIGN', (0, 0), (-1, 0), 'CENTER'),
+                ('FONTNAME', (0, 0), (-1, 0), 'Helvetica-Bold'),
+                ('FONTSIZE', (0, 0), (-1, 0), 11),
+                ('BOTTOMPADDING', (0, 0), (-1, 0), 12),
+                ('TOPPADDING', (0, 0), (-1, 0), 12),
+                
+                # Datos - alineación específica
+                ('ALIGN', (0, 1), (0, -1), 'LEFT'),     # Producto izquierda
+                ('ALIGN', (1, 1), (1, -1), 'CENTER'),   # Cantidad centrado
+                ('ALIGN', (2, 1), (2, -1), 'RIGHT'),    # Precio derecha
+                ('ALIGN', (3, 1), (3, -1), 'RIGHT'),   # Subtotal derecha
+                
+                # Estilo de datos
+                ('BACKGROUND', (0, 1), (-1, -1), colors.white),
+                ('TEXTCOLOR', (0, 1), (-1, -1), colors.black),
+                ('FONTNAME', (0, 1), (-1, -1), 'Helvetica'),
+                ('FONTSIZE', (0, 1), (-1, -1), 9),
+                ('TOPPADDING', (0, 1), (-1, -1), 8),
+                ('BOTTOMPADDING', (0, 1), (-1, -1), 8),
+                ('LEFTPADDING', (0, 0), (-1, -1), 8),
+                ('RIGHTPADDING', (0, 0), (-1, -1), 8),
+                
+                # Bordes
+                ('GRID', (0, 0), (-1, -1), 0.5, colors.HexColor('#E2E8F0')),
+                ('LINEBELOW', (0, 0), (-1, 0), 2, colors.HexColor('#1E40AF')),
+                
+                # Filas alternadas
+                ('ROWBACKGROUNDS', (0, 1), (-1, -1), [colors.white, colors.HexColor('#F8FAFC')])
+            ])
+            
+            tabla.setStyle(tabla_style)
+            elements.append(tabla)
+            elements.append(Spacer(1, 0.3*inch))
+            
+            # Total
+            total_style = ParagraphStyle(
+                'TotalStyle',
+                parent=styles['Heading2'],
+                fontSize=14,
+                textColor=colors.HexColor('#1E293B'),
+                alignment=2,  # Derecha
+                spaceAfter=10
+            )
+            total_text = f"TOTAL: Bs {factura['total']:.2f}"
+            total_para = Paragraph(total_text, total_style)
+            elements.append(total_para)
+            
+            # Generar PDF
+            doc.build(elements)
+            
+            DialogHelper.showinfo(
+                "Exportación Exitosa",
+                f"La factura se ha exportado correctamente a:\n{filename}"
+            )
+            
+        except Exception as e:
+            DialogHelper.showerror("Error al Exportar", f"No se pudo exportar la factura a PDF:\n{e}")

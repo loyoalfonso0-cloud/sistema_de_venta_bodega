@@ -107,7 +107,7 @@ class ProductosModule:
         sb_x.grid(row=1, column=0, sticky='ew')
         
         self.tree_productos.bind('<Double-Button-1>', lambda e: self._editar_producto())
-        self.tree_productos.bind('<Delete>', lambda e: self._eliminar_producto())
+        self.tree_productos.bind('<Delete>', lambda e: self._desactivar_producto())
     
     def _crear_barra_busqueda(self, parent):
         """Crea la barra de búsqueda"""
@@ -132,8 +132,8 @@ class ProductosModule:
                   command=self._abrir_formulario_producto, width=12).pack(side='left', padx=(0, 4))
         ttk.Button(btn_frame, text="✏️ Editar", style="Accent.TButton", 
                   command=self._editar_producto, width=10).pack(side='left', padx=(0, 4))
-        ttk.Button(btn_frame, text="🗑 Eliminar", style="Peligro.TButton", 
-                  command=self._eliminar_producto, width=10).pack(side='left', padx=(0, 4))
+        ttk.Button(btn_frame, text="🚫 Desactivar", style="Peligro.TButton", 
+                  command=self._desactivar_producto, width=12).pack(side='left', padx=(0, 4))
         ttk.Button(btn_frame, text="🔄 Actualizar", style="Info.TButton", 
                   command=self._cargar_productos, width=12).pack(side='left', padx=(0, 4))
     
@@ -436,30 +436,34 @@ class ProductosModule:
         self._abrir_formulario_producto(producto_id)
     
     def _eliminar_producto(self):
-        """Elimina el producto seleccionado de la tabla."""
+        """Elimina el producto seleccionado (deprecated - usar _desactivar_producto)"""
+        self._desactivar_producto()
+    
+    def _desactivar_producto(self):
+        """Desactiva el producto seleccionado de la tabla."""
         seleccion = self.tree_productos.selection()
         if not seleccion:
-            DialogHelper.showwarning("Selección Requerida", "Por favor, seleccione un producto para eliminar.")
+            DialogHelper.showwarning("Selección Requerida", "Por favor, seleccione un producto para desactivar.")
             return
         
         item = self.tree_productos.item(seleccion[0])
         producto_id = item['values'][0]
         producto_nombre = item['values'][1]
         
-        if not DialogHelper.askyesno("Confirmar Eliminación", 
-                                 f"¿Está seguro de que desea eliminar el producto '{producto_nombre}'?\n\n"
-                                 "Esta acción no se puede deshacer."):
+        if not DialogHelper.askyesno("Confirmar Desactivación", 
+                                 f"¿Está seguro de que desea desactivar el producto '{producto_nombre}'?\n\n"
+                                 "El producto aparecerá como inactivo en el inventario."):
             return
         
         try:
-            self.db_manager.delete_product(producto_id)
-            DialogHelper.showinfo("Éxito", f"✅ Producto '{producto_nombre}' eliminado correctamente.")
+            self.db_manager.desactivar_producto(producto_id)
+            DialogHelper.showinfo("Éxito", f"✅ Producto '{producto_nombre}' desactivado correctamente.")
             self._cargar_productos()
         except Exception as e:
             import traceback
             error_detalle = traceback.format_exc()
-            print(f"Error detallado al eliminar producto: {error_detalle}")
-            DialogHelper.showerror("Error", f"No se pudo eliminar el producto: {str(e)}")
+            print(f"Error detallado al desactivar producto: {error_detalle}")
+            DialogHelper.showerror("Error", f"No se pudo desactivar el producto: {str(e)}")
 
     # --- Otras funciones del módulo (sin cambios) ---
     def obtener_producto_seleccionado(self):

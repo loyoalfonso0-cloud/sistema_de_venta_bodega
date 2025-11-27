@@ -147,10 +147,17 @@ class DatabaseManager:
                 self.cursor.execute("ALTER TABLE productos ADD COLUMN codigo_barra TEXT")
                 print("[OK] Migracion: Columna 'codigo_barra' agregada a la tabla productos")
             
-            # Migración 2: Simplificar tablas de facturas
+            # Migración 2: Agregar columna activo a productos si no existe
+            if 'activo' not in columns:
+                self.cursor.execute("ALTER TABLE productos ADD COLUMN activo INTEGER DEFAULT 1")
+                # Marcar todos los productos existentes como activos
+                self.cursor.execute("UPDATE productos SET activo = 1 WHERE activo IS NULL")
+                print("[OK] Migracion: Columna 'activo' agregada a la tabla productos")
+            
+            # Migración 3: Simplificar tablas de facturas
             self._migrate_simplify_factura_tables()
             
-            # Migración 3: Agregar columna anulada a facturas si no existe
+            # Migración 4: Agregar columna anulada a facturas si no existe
             self.cursor.execute("PRAGMA table_info(facturas)")
             factura_columns = [column[1] for column in self.cursor.fetchall()]
             if 'anulada' not in factura_columns:
@@ -453,12 +460,13 @@ class DatabaseManager:
             raise Exception(f"Error al obtener categoría: {e}")
     
     # Métodos para productos
-    def get_products(self) -> List[Tuple[int, str, float, int, Optional[int], Optional[str], Optional[str], bool, float, str, Optional[str]]]:
+    def get_products(self) -> List[Tuple[int, str, float, int, Optional[int], Optional[str], Optional[str], bool, float, str, Optional[str], int]]:
         """Obtiene todos los productos con información de categoría"""
         try:
             self.cursor.execute("""
                 SELECT p.id, p.nombre, p.precio, p.stock, p.categoria_id, c.nombre,
-                       p.es_por_peso, p.precio_por_kg, p.unidad_medida, p.codigo_barra
+                       p.es_por_peso, p.precio_por_kg, p.unidad_medida, p.codigo_barra, 
+                       COALESCE(p.activo, 1) as activo
                 FROM productos p 
                 LEFT JOIN categorias c ON p.categoria_id = c.id
                 ORDER BY p.nombre
@@ -511,15 +519,26 @@ class DatabaseManager:
             raise Exception(f"Error al actualizar producto: {e}")
     
     def delete_product(self, product_id: int) -> bool:
-        """Elimina un producto"""
+        """Elimina un producto (deprecated - usar desactivar_producto)"""
+        return self.desactivar_producto(product_id)
+    
+    def desactivar_producto(self, product_id: int) -> bool:
+        """Desactiva un producto (marca como inactivo)"""
         try:
-            self.cursor.execute("DELETE FROM productos WHERE id = ?", (product_id,))
+            self.cursor.execute("UPDATE productos SET activo = 0 WHERE id = ?", (product_id,))
             self.connection.commit()
             return True
-        except sqlite3.IntegrityError:
-            raise Exception("No se puede eliminar. El producto tiene ventas registradas")
         except sqlite3.Error as e:
-            raise Exception(f"Error al eliminar producto: {e}")
+            raise Exception(f"Error al desactivar producto: {e}")
+    
+    def activar_producto(self, product_id: int) -> bool:
+        """Activa un producto (marca como activo)"""
+        try:
+            self.cursor.execute("UPDATE productos SET activo = 1 WHERE id = ?", (product_id,))
+            self.connection.commit()
+            return True
+        except sqlite3.Error as e:
+            raise Exception(f"Error al activar producto: {e}")
     
     def get_product_by_id(self, product_id: int) -> Optional[Tuple[int, str, float, int, Optional[str], Optional[str], bool, float, str, Optional[str]]]:
         """Obtiene un producto por ID"""
