@@ -82,73 +82,101 @@ class InventarioModule:
         self._cargar_inventario()
     
     def _crear_controles(self, parent):
-        """Crea los controles de búsqueda y exportación"""
+        """Crea los controles de búsqueda y exportación con diseño profesional"""
         frame_controles = ttk.Frame(parent, style='Card.TFrame')
         frame_controles.grid(row=0, column=0, sticky='ew', pady=(0, 12))
         frame_controles.columnconfigure(1, weight=1)
         
-        # Búsqueda
-        ttk.Label(frame_controles, text="🔍 Buscar:", font=('Segoe UI', 10)).grid(
+        # Frame de búsqueda
+        frame_busqueda = ttk.Frame(frame_controles, style='Card.TFrame')
+        frame_busqueda.grid(row=0, column=0, columnspan=3, sticky='ew', padx=(0, 16))
+        frame_busqueda.columnconfigure(1, weight=1)
+        
+        ttk.Label(frame_busqueda, text="🔍", font=('Segoe UI', 12)).grid(
             row=0, column=0, padx=(0, 8), sticky='w')
         
-        self.entry_buscar = ttk.Entry(frame_controles, font=('Segoe UI', 10), width=30)
-        self.entry_buscar.grid(row=0, column=1, padx=(0, 12), sticky='ew')
+        self.entry_buscar = ttk.Entry(frame_busqueda, font=('Segoe UI', 10), width=35)
+        self.entry_buscar.grid(row=0, column=1, sticky='ew', padx=(0, 8))
         self.entry_buscar.bind('<KeyRelease>', lambda e: self._buscar_productos())
         
-        # Botón limpiar búsqueda
-        ttk.Button(frame_controles, text="🗑 Limpiar", style='Advertencia.TButton',
-                  command=self._limpiar_busqueda, width=10).grid(row=0, column=2, padx=(0, 12))
+        ttk.Button(frame_busqueda, text="Limpiar", style='Secondary.TButton',
+                  command=self._limpiar_busqueda, width=10).grid(row=0, column=2)
         
-        # Botón exportar a PDF
-        ttk.Button(frame_controles, text="📄 Exportar PDF", style='Info.TButton',
-                  command=self._exportar_pdf, width=14).grid(row=0, column=3, padx=(0, 8))
+        # Frame de acciones
+        frame_acciones = ttk.Frame(frame_controles, style='Card.TFrame')
+        frame_acciones.grid(row=0, column=3, columnspan=3, sticky='e')
         
-        # Botón exportar a Excel
-        ttk.Button(frame_controles, text="📊 Exportar Excel", style='Info.TButton',
-                  command=self._exportar_excel, width=14).grid(row=0, column=4, padx=(0, 12))
+        ttk.Button(frame_acciones, text="📄 PDF", style='Info.TButton',
+                  command=self._exportar_pdf, width=10).grid(row=0, column=0, padx=(0, 6))
         
-        # Botón actualizar
-        ttk.Button(frame_controles, text="🔄 Actualizar", style='Info.TButton',
-                  command=self._cargar_inventario, width=12).grid(row=0, column=5)
+        ttk.Button(frame_acciones, text="📊 Excel", style='Info.TButton',
+                  command=self._exportar_excel, width=10).grid(row=0, column=1, padx=(0, 6))
+        
+        ttk.Button(frame_acciones, text="🔄", style='Info.TButton',
+                  command=self._cargar_inventario, width=6).grid(row=0, column=2)
     
     def _crear_estadisticas(self, parent):
-        """Crea el frame de estadísticas"""
+        """Crea el frame de estadísticas con diseño profesional"""
         frame_stats = ttk.Frame(parent, style='Card.TFrame')
         frame_stats.grid(row=1, column=0, sticky='ew', pady=(0, 12))
+        frame_stats.columnconfigure(0, weight=1)
+        
+        # Frame interno con padding
+        frame_interno = tk.Frame(frame_stats, bg='#FFFFFF', relief='flat')
+        frame_interno.pack(fill='x', padx=0, pady=0)
         
         # Obtener estadísticas
         productos = self.db_manager.get_products()
         total_productos = len(productos)
         productos_disponibles = sum(1 for p in productos if p[3] > 0)  # stock > 0
-        productos_bajo_stock = sum(1 for p in productos if 0 < p[3] <= 10)  # stock <= 10
-        productos_agotados = sum(1 for p in productos if p[3] == 0)
         
-        # Calcular productos agregados recientemente (últimos 7 días)
-        # Nota: Como no tenemos fecha de creación, usaremos una aproximación
-        # basada en el ID del producto (asumiendo que IDs más altos son más recientes)
+        # Calcular productos agregados recientemente
         productos_recientes = 0
         if productos:
             max_id = max(p[0] for p in productos)
-            # Asumir que productos con ID > 80% del máximo son recientes
             umbral_id = max_id * 0.8
             productos_recientes = sum(1 for p in productos if p[0] > umbral_id)
         
-        # Crear labels de estadísticas
-        stats_text = (
-            f"📦 Total: {total_productos} | "
-            f"✓ Disponibles: {productos_disponibles} | "
-            f"⚠ Bajo Stock: {productos_bajo_stock} | "
-            f"✕ Agotados: {productos_agotados} | "
-            f"🆕 Recientes: {productos_recientes}"
-        )
+        # Crear tarjetas de estadísticas con diseño profesional
+        stats_container = tk.Frame(frame_interno, bg='#FFFFFF')
+        stats_container.pack(fill='x', padx=16, pady=12)
         
+        # Función para crear tarjeta
+        def crear_tarjeta(parent, icono, valor, etiqueta, color_icono='#1E293B'):
+            card = tk.Frame(parent, bg='#F8FAFC', relief='flat', bd=1)
+            card.pack(side='left', padx=(0, 12), fill='both', expand=True)
+            
+            # Contenedor interno
+            inner = tk.Frame(card, bg='#F8FAFC')
+            inner.pack(fill='both', expand=True, padx=16, pady=14)
+            
+            # Icono
+            tk.Label(inner, text=icono, font=('Segoe UI', 20), 
+                    bg='#F8FAFC', fg=color_icono).pack(anchor='w', pady=(0, 4))
+            
+            # Valor
+            tk.Label(inner, text=str(valor), font=('Segoe UI', 18, 'bold'),
+                    bg='#F8FAFC', fg='#1E293B').pack(anchor='w', pady=(0, 2))
+            
+            # Etiqueta
+            tk.Label(inner, text=etiqueta, font=('Segoe UI', 9),
+                    bg='#F8FAFC', fg='#64748B').pack(anchor='w')
+            
+            return card
+        
+        # Crear tarjetas
+        self.card_total = crear_tarjeta(stats_container, "📦", total_productos, "Total Productos", '#3B82F6')
+        self.card_disponibles = crear_tarjeta(stats_container, "✓", productos_disponibles, "Disponibles", '#10B981')
+        self.card_recientes = crear_tarjeta(stats_container, "🆕", productos_recientes, "Recientes", '#8B5CF6')
+        
+        # Label para actualización dinámica (mantener para compatibilidad)
         self.label_estadisticas = ttk.Label(
-            frame_stats,
-            text=stats_text,
-            font=('Segoe UI', 10, 'bold'),
+            frame_interno,
+            text="",
+            font=('Segoe UI', 9),
             style='TLabel'
         )
-        self.label_estadisticas.pack(anchor='w', padx=8, pady=8)
+        self.label_estadisticas.pack_forget()  # Ocultar, solo para compatibilidad
     
     def _crear_tabla_inventario(self, parent):
         """Crea la tabla de inventario"""
@@ -158,23 +186,22 @@ class InventarioModule:
         frame_tabla.columnconfigure(0, weight=1)
         frame_tabla.rowconfigure(0, weight=1)
         
-        # Treeview
+        # Treeview con diseño mejorado
         self.tree_inventario = ttk.Treeview(
             frame_tabla,
-            columns=("ID", "Producto", "Categoría", "Stock", "Precio", "Estado", "Reciente"),
+            columns=("ID", "Producto", "Categoría", "Stock", "Precio", "Estado"),
             show="headings",
-            height=18
+            height=20
         )
         
-        # Configurar columnas
+        # Configurar columnas con mejor formato
         columnas = {
-            "ID": {"width": 50, "anchor": "center"},
-            "Producto": {"width": 250, "anchor": "w"},
-            "Categoría": {"width": 150, "anchor": "w"},
-            "Stock": {"width": 80, "anchor": "center"},
-            "Precio": {"width": 100, "anchor": "e"},
-            "Estado": {"width": 120, "anchor": "center"},
-            "Reciente": {"width": 80, "anchor": "center"}
+            "ID": {"width": 60, "anchor": "center"},
+            "Producto": {"width": 280, "anchor": "w"},
+            "Categoría": {"width": 160, "anchor": "w"},
+            "Stock": {"width": 90, "anchor": "center"},
+            "Precio": {"width": 110, "anchor": "e"},
+            "Estado": {"width": 130, "anchor": "center"}
         }
         
         for col, opts in columnas.items():
@@ -235,24 +262,17 @@ class InventarioModule:
                     estado = "Disponible"
                     tag = 'disponible'
                 
-                # Verificar si es reciente
-                es_reciente = producto_id > umbral_id
-                reciente_text = "Sí" if es_reciente else "No"
-                
-                # Tags combinados
+                # Tags para colores
                 tags = [tag]
-                if es_reciente:
-                    tags.append('reciente')
                 
-                # Insertar en tabla
+                # Insertar en tabla con formato mejorado
                 self.tree_inventario.insert("", tk.END, values=(
                     producto_id,
                     nombre,
                     categoria or "Sin categoría",
                     stock,
-                    f"Bs {precio:.2f}",
-                    estado,
-                    reciente_text
+                    f"Bs {precio:,.2f}",
+                    estado
                 ), tags=tuple(tags))
             
             # Actualizar estadísticas
@@ -288,26 +308,10 @@ class InventarioModule:
         self._cargar_inventario()
     
     def _actualizar_estadisticas(self, productos, max_id):
-        """Actualiza las estadísticas mostradas"""
-        if not productos:
-            self.label_estadisticas.config(text="No hay productos que mostrar")
-            return
-        
-        total = len(productos)
-        disponibles = sum(1 for p in productos if p[3] > 10)
-        bajo_stock = sum(1 for p in productos if 0 < p[3] <= 10)
-        agotados = sum(1 for p in productos if p[3] == 0)
-        recientes = sum(1 for p in productos if p[0] > max_id * 0.8) if max_id > 0 else 0
-        
-        stats_text = (
-            f"📦 Total: {total} | "
-            f"✓ Disponibles: {disponibles} | "
-            f"⚠ Bajo Stock: {bajo_stock} | "
-            f"✕ Agotados: {agotados} | "
-            f"🆕 Recientes: {recientes}"
-        )
-        
-        self.label_estadisticas.config(text=stats_text)
+        """Actualiza las estadísticas mostradas (método mantenido para compatibilidad)"""
+        # Las estadísticas ahora se muestran en tarjetas visuales
+        # Este método se mantiene para compatibilidad pero no hace nada visible
+        pass
     
     def _obtener_datos_tabla(self):
         """Obtiene los datos actuales de la tabla (filtrados)"""
@@ -320,8 +324,7 @@ class InventarioModule:
                 'categoria': valores[2],
                 'stock': valores[3],
                 'precio': valores[4],
-                'estado': valores[5],
-                'reciente': valores[6]
+                'estado': valores[5]
             })
         return datos
     
@@ -476,7 +479,7 @@ class InventarioModule:
             border = Border(left=border_style, right=border_style, top=border_style, bottom=border_style)
             
             # Encabezados
-            headers = ['ID', 'Producto', 'Categoría', 'Stock', 'Precio', 'Estado', 'Reciente']
+            headers = ['ID', 'Producto', 'Categoría', 'Stock', 'Precio', 'Estado']
             for col_num, header in enumerate(headers, 1):
                 cell = ws.cell(row=1, column=col_num)
                 cell.value = header
@@ -493,24 +496,26 @@ class InventarioModule:
                 ws.cell(row=row_num, column=4, value=item['stock']).border = border
                 ws.cell(row=row_num, column=5, value=item['precio']).border = border
                 ws.cell(row=row_num, column=6, value=item['estado']).border = border
-                ws.cell(row=row_num, column=7, value=item['reciente']).border = border
                 
                 # Color según estado
+                estado_cell = ws.cell(row=row_num, column=6)
                 if item['estado'] == 'Agotado':
-                    ws.cell(row=row_num, column=6).fill = PatternFill(start_color="EF4444", end_color="EF4444", fill_type="solid")
+                    estado_cell.fill = PatternFill(start_color="EF4444", end_color="EF4444", fill_type="solid")
+                    estado_cell.font = Font(color="FFFFFF", bold=True)
                 elif item['estado'] == 'Bajo Stock':
-                    ws.cell(row=row_num, column=6).fill = PatternFill(start_color="F59E0B", end_color="F59E0B", fill_type="solid")
+                    estado_cell.fill = PatternFill(start_color="F59E0B", end_color="F59E0B", fill_type="solid")
+                    estado_cell.font = Font(color="FFFFFF", bold=True)
                 else:
-                    ws.cell(row=row_num, column=6).fill = PatternFill(start_color="10B981", end_color="10B981", fill_type="solid")
+                    estado_cell.fill = PatternFill(start_color="10B981", end_color="10B981", fill_type="solid")
+                    estado_cell.font = Font(color="FFFFFF", bold=True)
             
             # Ajustar ancho de columnas
-            ws.column_dimensions['A'].width = 8
-            ws.column_dimensions['B'].width = 30
-            ws.column_dimensions['C'].width = 20
-            ws.column_dimensions['D'].width = 10
-            ws.column_dimensions['E'].width = 12
-            ws.column_dimensions['F'].width = 15
-            ws.column_dimensions['G'].width = 12
+            ws.column_dimensions['A'].width = 10
+            ws.column_dimensions['B'].width = 35
+            ws.column_dimensions['C'].width = 22
+            ws.column_dimensions['D'].width = 12
+            ws.column_dimensions['E'].width = 15
+            ws.column_dimensions['F'].width = 18
             
             # Agregar información adicional
             ws.cell(row=len(datos) + 3, column=1, value="Fecha de Exportación:").font = Font(bold=True)
@@ -532,19 +537,15 @@ class InventarioModule:
         try:
             productos = self.db_manager.get_products()
             total = len(productos)
-            disponibles = sum(1 for p in productos if p[3] > 10)
-            bajo_stock = sum(1 for p in productos if 0 < p[3] <= 10)
-            agotados = sum(1 for p in productos if p[3] == 0)
+            disponibles = sum(1 for p in productos if p[3] > 0)
             
             styles = getSampleStyleSheet()
             stats = []
             
-            stats.append(Paragraph("<b>Estadísticas:</b>", styles['Heading2']))
+            stats.append(Paragraph("<b>Resumen:</b>", styles['Heading2']))
             stats.append(Spacer(1, 0.1*inch))
-            stats.append(Paragraph(f"Total de productos: {total}", styles['Normal']))
-            stats.append(Paragraph(f"Disponibles: {disponibles}", styles['Normal']))
-            stats.append(Paragraph(f"Bajo stock: {bajo_stock}", styles['Normal']))
-            stats.append(Paragraph(f"Agotados: {agotados}", styles['Normal']))
+            stats.append(Paragraph(f"Total de productos: <b>{total}</b>", styles['Normal']))
+            stats.append(Paragraph(f"Productos disponibles: <b>{disponibles}</b>", styles['Normal']))
             
             return stats
         except:
