@@ -1,0 +1,87 @@
+# Sistema de Gestión de Supermercado - .gitignore
+# =============================================
+
+# Archivos de Python
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+.Python
+build/
+develop-eggs/
+dist/
+downloads/
+eggs/
+.eggs/
+lib/
+lib64/
+parts/
+sdist/
+var/
+wheels/
+*.egg-info/
+.installed.cfg
+*.egg
+MANIFEST
+
+# Entornos virtuales
+venv/
+env/
+ENV/
+env.bak/
+venv.bak/
+
+# IDEs y editores
+.vscode/
+.idea/
+*.swp
+*.swo
+*~
+
+# Archivos del sistema
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# Logs
+*.log
+logs/
+
+# Archivos temporales
+*.tmp
+*.temp
+temp/
+tmp/
+
+# Base de datos (opcional - descomentar si no quieres versionar la BD)
+# supermercado.db
+# *.db
+
+# Imágenes de productos (opcional - descomentar si no quieres versionar las imágenes)
+# imagenes/
+# assets/images/
+
+# Archivos de configuración local
+config.local.py
+.env
+
+# Archivos de respaldo
+*.bak
+*.backup
+*~
+
+# Archivos de exportación
+reportes/
+exports/
+backups/
+
+# Archivos de testing
+.coverage
+.pytest_cache/
+htmlcov/
+.tox/
+.cache
+nosetests.xml
+coverage.xml
+*.cover
+.hypothesis/ 
