@@ -42,7 +42,7 @@ class FacturasModule:
         """Crea la tabla de facturas"""
         self.tree_facturas = ttk.Treeview(
             parent,
-            columns=("ID", "Fecha", "Total", "Cajero", "Cliente", "Estado"),
+            columns=("ID", "Fecha", "Total", "Cajero", "Estado"),
             show="headings",
             height=15
         )
@@ -51,7 +51,6 @@ class FacturasModule:
             "Fecha": {"width": 130, "anchor": "center"},
             "Total": {"width": 100, "anchor": "e"},
             "Cajero": {"width": 120, "anchor": "w"},
-            "Cliente": {"width": 160, "anchor": "w"},
             "Estado": {"width": 100, "anchor": "center"}
         }
         for col, opts in columnas.items():
@@ -79,7 +78,6 @@ class FacturasModule:
                     factura["fecha"],
                     f"Bs {factura['total']:.2f}",
                     factura["cajero"],
-                    factura.get("cliente", "-"),
                     estado
                 ), tags=(tag,))
                 
@@ -159,7 +157,7 @@ class FacturasModule:
         frame_info.columnconfigure(0, weight=1)
         
         # Información con margen interno
-        info_texto = f"Fecha: {factura['fecha']}\nCajero: {factura['cajero']}\nCliente: {factura.get('cliente', '-') or '-'}"
+        info_texto = f"Fecha: {factura['fecha']}\nCajero: {factura['cajero']}"
         label_info = ttk.Label(frame_info, text=info_texto, font=('Inter', 10))
         label_info.pack(anchor='w', padx=(5, 5), pady=(5, 5))
         

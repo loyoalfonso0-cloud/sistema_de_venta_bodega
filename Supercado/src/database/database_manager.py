@@ -95,7 +95,6 @@ class DatabaseManager:
                     id INTEGER PRIMARY KEY AUTOINCREMENT,
                     fecha TEXT NOT NULL,
                     cajero TEXT NOT NULL,
-                    cliente TEXT,
                     total REAL NOT NULL,
                     anulada INTEGER DEFAULT 0
                 )
@@ -158,6 +157,93 @@ class DatabaseManager:
                 self.cursor.execute("ALTER TABLE facturas ADD COLUMN anulada INTEGER DEFAULT 0")
                 print("[OK] Migracion: Columna 'anulada' agregada a la tabla facturas")
             
+            # Migración 4: Eliminar columna cliente si existe (crear nueva tabla sin cliente)
+            if 'cliente' in factura_columns:
+                print("[INFO] Migrando tabla facturas para eliminar columna 'cliente'...")
+                try:
+                    # Guardar estado de foreign keys
+                    self.cursor.execute("PRAGMA foreign_keys")
+                    fk_result = self.cursor.fetchone()
+                    fk_state = fk_result[0] if fk_result else 1
+                    
+                    # Deshabilitar temporalmente las claves foráneas
+                    self.cursor.execute("PRAGMA foreign_keys = OFF")
+                    
+                    # Eliminar tabla temporal si existe (limpiar intentos anteriores)
+                    self.cursor.execute("DROP TABLE IF EXISTS facturas_temp")
+                    self.connection.commit()
+                    
+                    # Guardar datos de factura_detalles antes de eliminar facturas
+                    self.cursor.execute("SELECT * FROM factura_detalles")
+                    detalles_data = self.cursor.fetchall()
+                    
+                    # Crear tabla temporal sin cliente
+                    self.cursor.execute('''
+                        CREATE TABLE facturas_temp (
+                            id INTEGER PRIMARY KEY AUTOINCREMENT,
+                            fecha TEXT NOT NULL,
+                            cajero TEXT NOT NULL,
+                            total REAL NOT NULL,
+                            anulada INTEGER DEFAULT 0
+                        )
+                    ''')
+                    
+                    # Migrar datos existentes (sin cliente)
+                    self.cursor.execute('''
+                        INSERT INTO facturas_temp (id, fecha, cajero, total, anulada)
+                        SELECT id, fecha, cajero, total, COALESCE(anulada, 0) FROM facturas
+                    ''')
+                    
+                    # Eliminar tabla antigua y factura_detalles
+                    self.cursor.execute("DROP TABLE IF EXISTS factura_detalles")
+                    self.cursor.execute("DROP TABLE facturas")
+                    
+                    # Renombrar tabla temporal
+                    self.cursor.execute("ALTER TABLE facturas_temp RENAME TO facturas")
+                    
+                    # Recrear la tabla factura_detalles con la referencia correcta
+                    self.cursor.execute('''
+                        CREATE TABLE factura_detalles (
+                            id INTEGER PRIMARY KEY AUTOINCREMENT,
+                            factura_id INTEGER NOT NULL,
+                            producto_id INTEGER NOT NULL,
+                            nombre_producto TEXT NOT NULL,
+                            cantidad REAL NOT NULL,
+                            precio_unitario REAL NOT NULL,
+                            subtotal REAL NOT NULL,
+                            FOREIGN KEY (factura_id) REFERENCES facturas(id),
+                            FOREIGN KEY (producto_id) REFERENCES productos(id)
+                        )
+                    ''')
+                    
+                    # Restaurar datos de factura_detalles
+                    if detalles_data:
+                        for detalle in detalles_data:
+                            # detalle puede tener diferentes estructuras
+                            if len(detalle) >= 7:
+                                self.cursor.execute('''
+                                    INSERT INTO factura_detalles 
+                                    (id, factura_id, producto_id, nombre_producto, cantidad, precio_unitario, subtotal)
+                                    VALUES (?, ?, ?, ?, ?, ?, ?)
+                                ''', detalle[:7])
+                    
+                    # Rehabilitar las claves foráneas
+                    self.cursor.execute(f"PRAGMA foreign_keys = {fk_state}")
+                    
+                    self.connection.commit()
+                    print("[OK] Migracion: Columna 'cliente' eliminada de la tabla facturas")
+                except sqlite3.Error as e:
+                    # Rehabilitar las claves foráneas en caso de error
+                    try:
+                        self.cursor.execute(f"PRAGMA foreign_keys = {fk_state}")
+                    except:
+                        self.cursor.execute("PRAGMA foreign_keys = ON")
+                    # Eliminar tabla temporal si existe
+                    self.cursor.execute("DROP TABLE IF EXISTS facturas_temp")
+                    self.connection.rollback()
+                    print(f"[ERROR] Error en migración de columna cliente: {e}")
+                    # No lanzar excepción para permitir que la aplicación continúe
+            
         except sqlite3.Error as e:
             print(f"[ERROR] Error en migracion: {e}")
     
@@ -178,15 +264,14 @@ class DatabaseManager:
                         id INTEGER PRIMARY KEY AUTOINCREMENT,
                         fecha TEXT NOT NULL,
                         cajero TEXT NOT NULL,
-                        cliente TEXT,
                         total REAL NOT NULL
                     )
                 ''')
                 
                 # Migrar datos existentes
                 self.cursor.execute('''
-                    INSERT INTO facturas_new (id, fecha, cajero, cliente, total)
-                    SELECT id, fecha, cajero, cliente, total FROM facturas
+                    INSERT INTO facturas_new (id, fecha, cajero, total)
+                    SELECT id, fecha, cajero, total FROM facturas
                 ''')
                 
                 # Reemplazar tabla antigua
@@ -729,15 +814,15 @@ class DatabaseManager:
         return base_code + random_digits
     
     # Métodos para facturas (simplificados)
-    def create_factura(self, cajero: str, cliente: str = None, total: float = 0.0) -> int:
+    def create_factura(self, cajero: str, total: float = 0.0) -> int:
         """Crea una nueva factura con estructura simplificada"""
         try:
             fecha = datetime.now().strftime("%Y-%m-%d %H:%M:%S")
             
             self.cursor.execute("""
-                INSERT INTO facturas (fecha, cajero, cliente, total)
-                VALUES (?, ?, ?, ?)
-            """, (fecha, cajero, cliente, total))
+                INSERT INTO facturas (fecha, cajero, total)
+                VALUES (?, ?, ?)
+            """, (fecha, cajero, total))
             
             factura_id = self.cursor.lastrowid
             self.connection.commit()
@@ -787,7 +872,7 @@ class DatabaseManager:
         """Obtiene una factura por su ID"""
         try:
             self.cursor.execute("""
-                SELECT id, fecha, cajero, cliente, total, anulada
+                SELECT id, fecha, cajero, total, anulada
                 FROM facturas WHERE id = ?
             """, (factura_id,))
             return self.cursor.fetchone()
@@ -811,14 +896,14 @@ class DatabaseManager:
         try:
             if incluir_anuladas:
                 self.cursor.execute("""
-                    SELECT id, fecha, cajero, cliente, total, anulada
+                    SELECT id, fecha, cajero, total, anulada
                     FROM facturas 
                     ORDER BY fecha DESC 
                     LIMIT ?
                 """, (limit,))
             else:
                 self.cursor.execute("""
-                    SELECT id, fecha, cajero, cliente, total, anulada
+                    SELECT id, fecha, cajero, total, anulada
                     FROM facturas 
                     WHERE anulada = 0
                     ORDER BY fecha DESC 

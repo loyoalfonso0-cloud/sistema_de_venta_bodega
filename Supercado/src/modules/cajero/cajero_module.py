@@ -1323,7 +1323,6 @@ class CajeroModule:
             # Crear la factura usando el database_manager (simplificado)
             factura_id = self.db_manager.create_factura(
                 cajero=cajero,
-                cliente=None,  # Cliente opcional
                 total=total_bs
             )
             

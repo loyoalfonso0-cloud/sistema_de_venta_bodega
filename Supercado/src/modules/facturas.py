@@ -20,7 +20,7 @@ def get_db_manager():
         _db_manager = DatabaseManager()
     return _db_manager
 
-def guardar_factura(cajero, productos, cliente=None):
+def guardar_factura(cajero, productos):
     """
     Guarda una factura con estructura simplificada
     productos: lista de diccionarios con keys: producto, cantidad, precio_unitario
@@ -37,7 +37,7 @@ def guardar_factura(cajero, productos, cliente=None):
         total = sum(item["cantidad"] * item["precio_unitario"] for item in productos)
         
         # Crear factura
-        factura_id = db.create_factura(cajero=cajero, cliente=cliente, total=total)
+        factura_id = db.create_factura(cajero=cajero, total=total)
         
         # Agregar detalles
         for item in productos:
@@ -68,16 +68,15 @@ def obtener_facturas(incluir_anuladas: bool = True):
         
         facturas = []
         for factura in facturas_raw:
-            # factura[5] es la columna anulada (0 o 1)
-            anulada = factura[5] if len(factura) > 5 else 0
+            # factura[4] es la columna anulada (0 o 1)
+            anulada = factura[4] if len(factura) > 4 else 0
             estado = "Anulada" if anulada == 1 else "Vendida"
             
             facturas.append({
                 "id": factura[0],
                 "fecha": factura[1],
                 "cajero": factura[2],
-                "cliente": factura[3] or "-",
-                "total": factura[4],
+                "total": factura[3],
                 "anulada": anulada,
                 "estado": estado
             })
@@ -112,15 +111,14 @@ def obtener_factura(factura_id):
             detalles_raw = db.get_factura_detalles(factura_id)
         
         # Procesar factura
-        anulada = factura_raw[5] if len(factura_raw) > 5 else 0
+        anulada = factura_raw[4] if len(factura_raw) > 4 else 0
         estado = "Anulada" if anulada == 1 else "Vendida"
         
         factura = {
             "id": factura_raw[0],
             "fecha": factura_raw[1],
             "cajero": factura_raw[2],
-            "cliente": factura_raw[3] or "-",
-            "total": factura_raw[4],
+            "total": factura_raw[3],
             "anulada": anulada,
             "estado": estado
         }
