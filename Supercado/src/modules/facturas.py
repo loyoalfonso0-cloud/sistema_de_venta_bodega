@@ -58,22 +58,28 @@ def guardar_factura(cajero, productos, cliente=None):
         raise Exception(f"Error al guardar factura: {e}")
 
 
-def obtener_facturas():
+def obtener_facturas(incluir_anuladas: bool = True):
     """
     Devuelve una lista de facturas como diccionarios.
     """
     try:
         db = get_db_manager()
-        facturas_raw = db.get_all_facturas()
+        facturas_raw = db.get_all_facturas(incluir_anuladas=incluir_anuladas)
         
         facturas = []
         for factura in facturas_raw:
+            # factura[5] es la columna anulada (0 o 1)
+            anulada = factura[5] if len(factura) > 5 else 0
+            estado = "Anulada" if anulada == 1 else "Vendida"
+            
             facturas.append({
                 "id": factura[0],
                 "fecha": factura[1],
                 "cajero": factura[2],
                 "cliente": factura[3] or "-",
-                "total": factura[4]
+                "total": factura[4],
+                "anulada": anulada,
+                "estado": estado
             })
         
         return facturas
@@ -106,12 +112,17 @@ def obtener_factura(factura_id):
             detalles_raw = db.get_factura_detalles(factura_id)
         
         # Procesar factura
+        anulada = factura_raw[5] if len(factura_raw) > 5 else 0
+        estado = "Anulada" if anulada == 1 else "Vendida"
+        
         factura = {
             "id": factura_raw[0],
             "fecha": factura_raw[1],
             "cajero": factura_raw[2],
             "cliente": factura_raw[3] or "-",
-            "total": factura_raw[4]
+            "total": factura_raw[4],
+            "anulada": anulada,
+            "estado": estado
         }
         
         # Procesar detalles

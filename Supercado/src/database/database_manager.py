@@ -96,7 +96,8 @@ class DatabaseManager:
                     fecha TEXT NOT NULL,
                     cajero TEXT NOT NULL,
                     cliente TEXT,
-                    total REAL NOT NULL
+                    total REAL NOT NULL,
+                    anulada INTEGER DEFAULT 0
                 )
             ''')
             
@@ -149,6 +150,13 @@ class DatabaseManager:
             
             # Migración 2: Simplificar tablas de facturas
             self._migrate_simplify_factura_tables()
+            
+            # Migración 3: Agregar columna anulada a facturas si no existe
+            self.cursor.execute("PRAGMA table_info(facturas)")
+            factura_columns = [column[1] for column in self.cursor.fetchall()]
+            if 'anulada' not in factura_columns:
+                self.cursor.execute("ALTER TABLE facturas ADD COLUMN anulada INTEGER DEFAULT 0")
+                print("[OK] Migracion: Columna 'anulada' agregada a la tabla facturas")
             
         except sqlite3.Error as e:
             print(f"[ERROR] Error en migracion: {e}")
@@ -779,7 +787,7 @@ class DatabaseManager:
         """Obtiene una factura por su ID"""
         try:
             self.cursor.execute("""
-                SELECT id, fecha, cajero, cliente, total
+                SELECT id, fecha, cajero, cliente, total, anulada
                 FROM facturas WHERE id = ?
             """, (factura_id,))
             return self.cursor.fetchone()
@@ -798,18 +806,64 @@ class DatabaseManager:
         except sqlite3.Error as e:
             raise Exception(f"Error al obtener detalles de factura: {e}")
     
-    def get_all_facturas(self, limit: int = 100):
+    def get_all_facturas(self, limit: int = 100, incluir_anuladas: bool = True):
         """Obtiene todas las facturas"""
         try:
-            self.cursor.execute("""
-                SELECT id, fecha, cajero, cliente, total
-                FROM facturas 
-                ORDER BY fecha DESC 
-                LIMIT ?
-            """, (limit,))
+            if incluir_anuladas:
+                self.cursor.execute("""
+                    SELECT id, fecha, cajero, cliente, total, anulada
+                    FROM facturas 
+                    ORDER BY fecha DESC 
+                    LIMIT ?
+                """, (limit,))
+            else:
+                self.cursor.execute("""
+                    SELECT id, fecha, cajero, cliente, total, anulada
+                    FROM facturas 
+                    WHERE anulada = 0
+                    ORDER BY fecha DESC 
+                    LIMIT ?
+                """, (limit,))
             return self.cursor.fetchall()
         except sqlite3.Error as e:
             raise Exception(f"Error al obtener facturas: {e}")
+    
+    def anular_factura(self, factura_id: int) -> bool:
+        """Anula una factura y restaura el stock de los productos"""
+        try:
+            # Verificar que la factura existe y no está anulada
+            self.cursor.execute("""
+                SELECT anulada FROM facturas WHERE id = ?
+            """, (factura_id,))
+            result = self.cursor.fetchone()
+            
+            if not result:
+                raise Exception("Factura no encontrada")
+            
+            if result[0] == 1:
+                raise Exception("La factura ya está anulada")
+            
+            # Obtener los detalles de la factura
+            detalles = self.get_factura_detalles(factura_id)
+            
+            # Restaurar el stock de cada producto
+            for detalle in detalles:
+                producto_id = detalle[0]  # producto_id está en el índice 0
+                cantidad = detalle[2]     # cantidad está en el índice 2
+                
+                # Restaurar stock usando el método existente
+                self.restore_product_stock(producto_id, int(cantidad))
+            
+            # Marcar la factura como anulada
+            self.cursor.execute("""
+                UPDATE facturas SET anulada = 1 WHERE id = ?
+            """, (factura_id,))
+            
+            self.connection.commit()
+            return True
+        except sqlite3.Error as e:
+            self.connection.rollback()
+            raise Exception(f"Error al anular factura: {e}")
     
     def search_products_with_barcode(self, search_term: str, limit: int = 8):
         """Busca productos por nombre, categoría, ID o código de barras"""

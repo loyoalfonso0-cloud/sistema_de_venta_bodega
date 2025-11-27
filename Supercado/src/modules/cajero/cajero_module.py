@@ -45,11 +45,13 @@ class CajeroModule:
         self.entry_cantidad = None
         self.entry_tasa_dolar = None
         self.entry_recibido = None
+        self.entry_recibido_bs = None
         self.listbox_productos = None
-        self.label_total_usd = None
         self.label_total_bs = None
         self.label_vuelto_usd = None
         self.label_vuelto_bs = None
+        self.label_falta_bs = None
+        self.label_falta_usd = None
         self.frame_carrito_area = None
         self.label_sin_productos = None
         
@@ -195,7 +197,7 @@ class CajeroModule:
         frame_lista_productos.columnconfigure(0, weight=1)
         
         # Título de la lista
-        ttk.Label(frame_lista_productos, text="Productos Encontrados", 
+        ttk.Label(frame_lista_productos, text="Todos los Productos", 
                  font=('Inter', 10, 'bold'), 
                  foreground=self.estilos.get_color('PRIMARY')).grid(
             row=0, column=0, sticky='w', pady=(0, 8))
@@ -233,11 +235,14 @@ class CajeroModule:
         # Mensaje cuando no hay productos
         self.label_sin_productos = ttk.Label(
             frame_lista_productos, 
-            text="🔍 Escribe para buscar productos...", 
+            text="", 
             font=('Inter', 10), 
             foreground='#666666'
         )
         self.label_sin_productos.grid(row=2, column=0, sticky='w', pady=(8, 0))
+        
+        # Cargar todos los productos al iniciar
+        self._cargar_todos_los_productos()
     
     def _crear_area_carrito(self, parent):
         """Crea el área del carrito"""
@@ -251,7 +256,7 @@ class CajeroModule:
     
     def _crear_detalles_venta(self, parent):
         """Crea los detalles de la venta"""
-        # Tasa de cambio
+        # Tasa de cambio (solo para pagos en dólares)
         ttk.Label(parent, text="Tasa USD/BS:", font=('Inter', 10)).grid(
             row=0, column=0, sticky='w', pady=4)
         self.entry_tasa_dolar = ttk.Entry(parent, width=8, font=('Inter', 10))
@@ -265,44 +270,65 @@ class CajeroModule:
         # Total Principal
         ttk.Label(parent, text="TOTAL:", font=('Inter', 12, 'bold')).grid(
             row=2, column=0, sticky='w', pady=4)
-        self.label_total_usd = ttk.Label(parent, text="Bs 0,00 / $0.00", 
-                                        font=('Inter', 12, 'bold'), 
-                                        foreground=self.estilos.get_color('PRIMARY'))
-        self.label_total_usd.grid(row=2, column=1, sticky='e', pady=4)
-        
-        # Total Bs
-        ttk.Label(parent, text="TOTAL (Bs):", font=('Inter', 12, 'bold')).grid(
-            row=3, column=0, sticky='w', pady=4)
         self.label_total_bs = ttk.Label(parent, text="Bs 0,00", 
                                        font=('Inter', 12, 'bold'), 
                                        foreground=self.estilos.get_color('PRIMARY'))
-        self.label_total_bs.grid(row=3, column=1, sticky='e', pady=4)
+        self.label_total_bs.grid(row=2, column=1, sticky='e', pady=4)
+        
+        # Eliminar label_total_usd ya que no se usa
+        self.label_total_usd = None
         
         # Separador
-        ttk.Separator(parent, orient='horizontal').grid(row=4, column=0, columnspan=2, sticky='ew', pady=10)
+        ttk.Separator(parent, orient='horizontal').grid(row=3, column=0, columnspan=2, sticky='ew', pady=10)
         
-        # Recibido
+        # Recibido en Bolívares
+        ttk.Label(parent, text="Recibido (Bs):", font=('Inter', 10)).grid(
+            row=4, column=0, sticky='w', pady=4)
+        self.entry_recibido_bs = ttk.Entry(parent, font=('Inter', 10))
+        self.entry_recibido_bs.grid(row=4, column=1, sticky='ew', pady=4)
+        self.entry_recibido_bs.bind('<KeyRelease>', lambda e: self._debounce_vuelto())
+        
+        # Recibido en Dólares
         ttk.Label(parent, text="Recibido (USD):", font=('Inter', 10)).grid(
             row=5, column=0, sticky='w', pady=4)
         self.entry_recibido = ttk.Entry(parent, font=('Inter', 10))
         self.entry_recibido.grid(row=5, column=1, sticky='ew', pady=4)
         self.entry_recibido.bind('<KeyRelease>', lambda e: self._debounce_vuelto())
         
-        # Vuelto Bs
+        # Separador
+        ttk.Separator(parent, orient='horizontal').grid(row=6, column=0, columnspan=2, sticky='ew', pady=10)
+        
+        # Vuelto Bs (solo se muestra si se paga en dólares)
         ttk.Label(parent, text="Vuelto (Bs):", font=('Inter', 10)).grid(
-            row=6, column=0, sticky='w', pady=4)
+            row=7, column=0, sticky='w', pady=4)
         self.label_vuelto_bs = ttk.Label(parent, text="Bs 0,00", 
                                         font=('Inter', 10, 'bold'), 
                                         foreground=self.estilos.get_color('SUCCESS'))
-        self.label_vuelto_bs.grid(row=6, column=1, sticky='e', pady=4)
+        self.label_vuelto_bs.grid(row=7, column=1, sticky='e', pady=4)
         
-        # Vuelto USD
+        # Vuelto USD (solo se muestra si se paga en dólares)
         ttk.Label(parent, text="Vuelto (USD):", font=('Inter', 10)).grid(
-            row=7, column=0, sticky='w', pady=4)
+            row=8, column=0, sticky='w', pady=4)
         self.label_vuelto_usd = ttk.Label(parent, text="$0.00", 
                                          font=('Inter', 10, 'bold'), 
                                          foreground=self.estilos.get_color('SUCCESS'))
-        self.label_vuelto_usd.grid(row=7, column=1, sticky='e', pady=4)
+        self.label_vuelto_usd.grid(row=8, column=1, sticky='e', pady=4)
+        
+        # Falta en Bolívares (si no alcanza el pago en dólares)
+        ttk.Label(parent, text="Falta (Bs):", font=('Inter', 10)).grid(
+            row=9, column=0, sticky='w', pady=4)
+        self.label_falta_bs = ttk.Label(parent, text="Bs 0,00", 
+                                     font=('Inter', 10, 'bold'), 
+                                     foreground=self.estilos.get_color('DANGER'))
+        self.label_falta_bs.grid(row=9, column=1, sticky='e', pady=4)
+        
+        # Falta en Dólares (si no alcanza el pago en dólares)
+        ttk.Label(parent, text="Falta (USD):", font=('Inter', 10)).grid(
+            row=10, column=0, sticky='w', pady=4)
+        self.label_falta_usd = ttk.Label(parent, text="$0.00", 
+                                         font=('Inter', 10, 'bold'), 
+                                         foreground=self.estilos.get_color('DANGER'))
+        self.label_falta_usd.grid(row=10, column=1, sticky='e', pady=4)
     
     def _crear_botones_accion(self, parent):
         """Crea los botones de acción"""
@@ -362,40 +388,86 @@ class CajeroModule:
         self.sistema._vuelto_timer = self.sistema.root.after(
             DEBOUNCE_VUELTO, self._calcular_vuelto_automatico)
     
+    def _cargar_todos_los_productos(self):
+        """Carga todos los productos registrados en el sistema"""
+        try:
+            self.listbox_productos.delete(0, tk.END)
+            
+            # Obtener todos los productos
+            if 'todos' in self.productos_cache_completo:
+                productos = self.productos_cache_completo['todos']
+            else:
+                productos = self.db_manager.get_products()
+            
+            if productos:
+                # Ocultar mensaje si hay productos
+                if hasattr(self, 'label_sin_productos') and self.label_sin_productos:
+                    self.label_sin_productos.config(text="")
+                
+                # Insertar todos los productos en la lista
+                for producto in productos:
+                    categoria = producto[4] if len(producto) > 4 and producto[4] else "Sin categoría"
+                    es_por_peso = producto[5] if len(producto) > 5 else False
+                    precio_usd = producto[2] if len(producto) > 2 else 0.0
+                    precio_por_kg = producto[6] if len(producto) > 6 else 0.0
+                    stock = producto[3] if len(producto) > 3 else 0
+                    unidad = producto[7] if len(producto) > 7 else 'unidad'
+                    
+                    # Formatear según tipo de producto
+                    if es_por_peso:
+                        stock_formateado = self._formatear_stock_limpio(stock, True)
+                        self.listbox_productos.insert(tk.END, 
+                            f"⚖️ {producto[0]} | {producto[1]} | Bs {precio_por_kg:.2f}/{unidad} | Stock: {stock_formateado} {unidad} | {categoria}")
+                    else:
+                        stock_formateado = self._formatear_stock_limpio(stock, False)
+                        self.listbox_productos.insert(tk.END, 
+                            f"📦 {producto[0]} | {producto[1]} | Bs {precio_usd:.2f} c/u | Stock: {stock_formateado} unid | {categoria}")
+            else:
+                # Mostrar mensaje si no hay productos
+                if hasattr(self, 'label_sin_productos') and self.label_sin_productos:
+                    self.label_sin_productos.config(text="No hay productos registrados en el sistema")
+        except Exception as e:
+            print(f"Error al cargar productos: {e}")
+            if hasattr(self, 'label_sin_productos') and self.label_sin_productos:
+                self.label_sin_productos.config(text=f"Error al cargar productos: {e}")
+    
     def _autocompletar_productos(self):
-        """Autocompleta productos según el texto ingresado"""
+        """Filtra productos según el texto ingresado, manteniendo todos visibles cuando no hay búsqueda"""
         texto = self.entry_buscar.get().strip()
-        self.listbox_productos.delete(0, tk.END)
         
-        # No procesar si es el placeholder o está vacío
+        # No procesar si es el placeholder o está vacío - mostrar todos los productos
         if not texto or texto == "Buscar por ID, nombre o categoría...":
-            self._mostrar_mensaje_busqueda("🔍 Escribe para buscar productos...")
+            self._cargar_todos_los_productos()
             return
         
         # Verificar si es un código de barras (formato típico: 8-13 dígitos o alfanumérico)
         if self._es_codigo_barras(texto):
             producto = self._buscar_por_codigo_barras(texto)
             if producto:
-                # Mostrar producto encontrado y agregar automáticamente al carrito
-                self._mostrar_mensaje_busqueda(f"✅ Código de barras encontrado: {producto[1]}")
+                # Agregar automáticamente al carrito sin limpiar la lista
                 self._agregar_producto_por_codigo_barras(producto)
+                # Mantener todos los productos visibles
+                self._cargar_todos_los_productos()
                 return
             else:
-                self._mostrar_mensaje_busqueda(f"❌ Código de barras no encontrado: {texto}")
+                # Si no se encuentra, mantener todos los productos visibles
+                self._cargar_todos_los_productos()
+                if hasattr(self, 'label_sin_productos') and self.label_sin_productos:
+                    self.label_sin_productos.config(text=f"❌ Código de barras no encontrado: {texto}")
                 return
         
-        # Si es solo 1 carácter y es número, buscar por ID
+        # Si es solo 1 carácter y es número, filtrar por ID
         if len(texto) == 1 and texto.isdigit():
-            self._buscar_por_id(texto)
+            self._filtrar_por_id(texto)
             return
         
-        # Si son 2 o más caracteres, buscar por nombre, categoría, ID o código de barras
+        # Si son 2 o más caracteres, filtrar por nombre, categoría, ID o código de barras
         if len(texto) >= MIN_SEARCH_CHARS:
-            self._buscar_multicriterio(texto)
+            self._filtrar_multicriterio(texto)
             return
         
-        # Si es menos de MIN_SEARCH_CHARS, mostrar mensaje
-        self._mostrar_mensaje_busqueda(f"🔍 Escribe al menos {MIN_SEARCH_CHARS} caracteres para buscar...")
+        # Si es menos de MIN_SEARCH_CHARS, mostrar todos los productos
+        self._cargar_todos_los_productos()
     
     def _es_codigo_barras(self, texto):
         """Detecta si el texto ingresado es un código de barras"""
@@ -461,8 +533,15 @@ class CajeroModule:
             self.entry_cantidad.delete(0, tk.END)
             self.entry_cantidad.insert(0, "1")
             
+            # Actualizar carrito
+            self.actualizar_carrito()
+            
+            # Recargar todos los productos para mantener la lista visible
+            self._cargar_todos_los_productos()
+            
             # Mostrar mensaje de éxito
-            self._mostrar_mensaje_busqueda(f"✅ Producto '{nombre_db}' agregado al carrito")
+            if hasattr(self, 'label_sin_productos') and self.label_sin_productos:
+                self.label_sin_productos.config(text=f"✅ Producto '{nombre_db}' agregado al carrito")
             
         except Exception as e:
             DialogHelper.showerror("Error", f"Error al agregar producto: {e}")
@@ -471,14 +550,13 @@ class CajeroModule:
                                    categoria_nombre, cantidad, es_por_peso, precio_por_kg, unidad_medida):
         """Método auxiliar para agregar un producto al carrito con todos los cálculos necesarios"""
         try:
+            # Los precios ya están en bolívares directamente (no se multiplican por tasa)
             # Cálculos según tipo de producto
             if es_por_peso:
-                precio_base_bs = precio_por_kg * self.sistema.tasa_dolar
-                precio_final_unitario_bs = precio_base_bs
+                precio_final_unitario_bs = precio_por_kg  # Ya está en bolívares
                 total_item_bs = precio_final_unitario_bs * cantidad
             else:
-                precio_base_bs = precio_usd * self.sistema.tasa_dolar
-                precio_final_unitario_bs = precio_base_bs
+                precio_final_unitario_bs = precio_usd  # Ya está en bolívares
                 total_item_bs = precio_final_unitario_bs * cantidad
             
             # Crear item del carrito
@@ -487,7 +565,7 @@ class CajeroModule:
                 'nombre': nombre_db,
                 'categoria': categoria_nombre or "Sin categoría",
                 'cantidad': cantidad,
-                'precio_base_bs': precio_base_bs,
+                'precio_base_bs': precio_final_unitario_bs,
                 'monto_iva_bs': 0.0,
                 'monto_igtf_bs': 0.0,
                 'precio_final_bs': precio_final_unitario_bs, 
@@ -517,119 +595,114 @@ class CajeroModule:
             raise Exception(f"Error al procesar producto: {e}")
     
     def _mostrar_mensaje_busqueda(self, mensaje):
-        """Muestra un mensaje en la lista de productos"""
+        """Muestra un mensaje en la etiqueta sin limpiar la lista"""
         if hasattr(self, 'label_sin_productos') and self.label_sin_productos:
             self.label_sin_productos.config(text=mensaje)
-        self.listbox_productos.delete(0, tk.END)
     
-    def _buscar_por_id(self, id_texto):
-        """Búsqueda específica por ID de producto"""
+    def _filtrar_por_id(self, id_texto):
+        """Filtra productos por ID, manteniendo la lista visible"""
         try:
             id_producto = int(id_texto)
-            # Buscar en cache completo primero
-            if 'todos' in self.productos_cache_completo:
-                productos = [
-                    prod for prod in self.productos_cache_completo['todos']
-                    if prod[0] == id_producto
-                ]
-            else:
-                # Fallback a consulta de base de datos
-                productos = self.db_manager.search_products(id_texto, 1)
+            # Cargar todos los productos primero
+            self._cargar_todos_los_productos()
             
-            # Mostrar resultados
-            if productos:
-                self._mostrar_mensaje_busqueda(f"✅ Encontrado: {len(productos)} producto(s)")
-                for producto in productos:
-                    categoria = producto[4] or "Sin categoría"
-                    precio_usd = producto[2]
-                    stock = producto[3]
-                    es_por_peso = producto[5]
-                    precio_por_kg = producto[6]
-                    unidad = producto[7]
+            # Filtrar por ID
+            productos_filtrados = []
+            if 'todos' in self.productos_cache_completo:
+                productos_filtrados = [
+                    prod for prod in self.productos_cache_completo['todos']
+                    if str(prod[0]) == id_texto
+                ]
+            
+            # Si hay resultados filtrados, mostrar solo esos
+            if productos_filtrados:
+                self.listbox_productos.delete(0, tk.END)
+                for producto in productos_filtrados:
+                    categoria = producto[4] if len(producto) > 4 and producto[4] else "Sin categoría"
+                    es_por_peso = producto[5] if len(producto) > 5 else False
+                    precio_usd = producto[2] if len(producto) > 2 else 0.0
+                    precio_por_kg = producto[6] if len(producto) > 6 else 0.0
+                    stock = producto[3] if len(producto) > 3 else 0
+                    unidad = producto[7] if len(producto) > 7 else 'unidad'
                     
                     if es_por_peso:
                         stock_formateado = self._formatear_stock_limpio(stock, True)
                         self.listbox_productos.insert(tk.END, 
-                            f"⚖️ {producto[0]} | {producto[1]} | ${precio_por_kg:.2f}/{unidad} | Stock: {stock_formateado} {unidad} | {categoria}")
+                            f"⚖️ {producto[0]} | {producto[1]} | Bs {precio_por_kg:.2f}/{unidad} | Stock: {stock_formateado} {unidad} | {categoria}")
                     else:
                         stock_formateado = self._formatear_stock_limpio(stock, False)
                         self.listbox_productos.insert(tk.END, 
-                            f"🆔 {producto[0]} | {producto[1]} | ${precio_usd:.2f} | Stock: {stock_formateado} unid | {categoria}")
+                            f"📦 {producto[0]} | {producto[1]} | Bs {precio_usd:.2f} c/u | Stock: {stock_formateado} unid | {categoria}")
+                
+                if hasattr(self, 'label_sin_productos') and self.label_sin_productos:
+                    self.label_sin_productos.config(text=f"✅ Encontrado: {len(productos_filtrados)} producto(s)")
             else:
-                self._mostrar_mensaje_busqueda(f"❌ No se encontró producto con ID: {id_texto}")
+                # Si no hay resultados, mantener todos los productos
+                if hasattr(self, 'label_sin_productos') and self.label_sin_productos:
+                    self.label_sin_productos.config(text=f"❌ No se encontró producto con ID: {id_texto}")
                 
         except ValueError:
-            self._mostrar_mensaje_busqueda("❌ ID inválido")
+            self._cargar_todos_los_productos()
+            if hasattr(self, 'label_sin_productos') and self.label_sin_productos:
+                self.label_sin_productos.config(text="❌ ID inválido")
     
-    def _buscar_multicriterio(self, texto):
-        """Búsqueda por nombre, categoría o ID"""
+    def _filtrar_multicriterio(self, texto):
+        """Filtra productos por nombre, categoría o ID, manteniendo la lista visible"""
         texto_lower = texto.lower()
         
-        # Usar cache de productos si está disponible
-        cache_key = f"multicriterio_{texto_lower}"
-        if cache_key in self.productos_cache:
-            productos = self.productos_cache[cache_key]
+        # Obtener todos los productos primero
+        if 'todos' in self.productos_cache_completo:
+            todos_productos = self.productos_cache_completo['todos']
         else:
-            # Búsqueda optimizada usando cache completo
-            if 'todos' in self.productos_cache_completo:
-                productos = []
-                for prod in self.productos_cache_completo['todos']:
-                    # Buscar por ID (convertir a string para comparación)
-                    if str(prod[0]) == texto:
-                        productos.append(prod)
-                    # Buscar por nombre
-                    elif texto_lower in prod[1].lower():
-                        productos.append(prod)
-                    # Buscar por categoría
-                    elif prod[4] and texto_lower in prod[4].lower():
-                        productos.append(prod)
-                    # Buscar por código de barras
-                    elif len(prod) > 8 and prod[8] and texto in prod[8]:
-                        productos.append(prod)
-                
-                # Limitar resultados
-                productos = productos[:MAX_SEARCH_RESULTS]
-            else:
-                # Fallback a consulta de base de datos
-                productos = self.db_manager.search_products(texto, MAX_SEARCH_RESULTS)
-            
-            # Cachear resultados
-            self.productos_cache[cache_key] = productos
+            todos_productos = self.db_manager.get_products()
         
-        # Insertar productos
-        if productos:
-            self._mostrar_mensaje_busqueda(f"✅ Encontrados: {len(productos)} producto(s)")
-            for producto in productos:
-                categoria = producto[4] or "Sin categoría"
-                es_por_peso = producto[5]
-                precio_usd = producto[2]
-                precio_por_kg = producto[6]
-                stock = producto[3]
-                unidad = producto[7]
+        # Filtrar productos
+        productos_filtrados = []
+        for prod in todos_productos:
+            # Buscar por ID (convertir a string para comparación)
+            if str(prod[0]) == texto:
+                productos_filtrados.append(prod)
+            # Buscar por nombre
+            elif texto_lower in prod[1].lower():
+                productos_filtrados.append(prod)
+            # Buscar por categoría
+            elif len(prod) > 4 and prod[4] and texto_lower in prod[4].lower():
+                productos_filtrados.append(prod)
+            # Buscar por código de barras
+            elif len(prod) > 8 and prod[8] and texto in str(prod[8]):
+                productos_filtrados.append(prod)
+        
+        # Limitar resultados si hay muchos
+        if len(productos_filtrados) > MAX_SEARCH_RESULTS:
+            productos_filtrados = productos_filtrados[:MAX_SEARCH_RESULTS]
+        
+        # Mostrar productos filtrados
+        self.listbox_productos.delete(0, tk.END)
+        if productos_filtrados:
+            for producto in productos_filtrados:
+                categoria = producto[4] if len(producto) > 4 and producto[4] else "Sin categoría"
+                es_por_peso = producto[5] if len(producto) > 5 else False
+                precio_usd = producto[2] if len(producto) > 2 else 0.0
+                precio_por_kg = producto[6] if len(producto) > 6 else 0.0
+                stock = producto[3] if len(producto) > 3 else 0
+                unidad = producto[7] if len(producto) > 7 else 'unidad'
                 
-                # Mostrar información detallada del producto
-                if texto.isdigit() and str(producto[0]) == texto:
-                    # Búsqueda exacta por ID
-                    if es_por_peso:
-                        stock_formateado = self._formatear_stock_limpio(stock, True)
-                        self.listbox_productos.insert(tk.END, 
-                            f"⚖️ {producto[0]} | {producto[1]} (por {unidad}) | ${precio_por_kg:.2f}/{unidad} | Stock: {stock_formateado} {unidad} | {categoria}")
-                    else:
-                        stock_formateado = self._formatear_stock_limpio(stock, False)
-                        self.listbox_productos.insert(tk.END, 
-                            f"🆔 {producto[0]} | {producto[1]} | ${precio_usd:.2f} c/u | Stock: {stock_formateado} unid | {categoria}")
+                if es_por_peso:
+                    stock_formateado = self._formatear_stock_limpio(stock, True)
+                    self.listbox_productos.insert(tk.END, 
+                        f"⚖️ {producto[0]} | {producto[1]} | Bs {precio_por_kg:.2f}/{unidad} | Stock: {stock_formateado} {unidad} | {categoria}")
                 else:
-                    # Búsqueda por nombre o categoría - SIEMPRE incluir ID para poder agregar al carrito
-                    if es_por_peso:
-                        stock_formateado = self._formatear_stock_limpio(stock, True)
-                        self.listbox_productos.insert(tk.END, 
-                            f"⚖️ {producto[0]} | {producto[1]} | ${precio_por_kg:.2f}/{unidad} | Stock: {stock_formateado} {unidad} | {categoria}")
-                    else:
-                        stock_formateado = self._formatear_stock_limpio(stock, False)
-                        self.listbox_productos.insert(tk.END, 
-                            f"📦 {producto[0]} | {producto[1]} | ${precio_usd:.2f} c/u | Stock: {stock_formateado} unid | {categoria}")
+                    stock_formateado = self._formatear_stock_limpio(stock, False)
+                    self.listbox_productos.insert(tk.END, 
+                        f"📦 {producto[0]} | {producto[1]} | Bs {precio_usd:.2f} c/u | Stock: {stock_formateado} unid | {categoria}")
+            
+            if hasattr(self, 'label_sin_productos') and self.label_sin_productos:
+                self.label_sin_productos.config(text=f"✅ Encontrados: {len(productos_filtrados)} producto(s)")
         else:
-            self._mostrar_mensaje_busqueda(f"❌ No se encontraron productos para: '{texto}'")
+            # Si no hay resultados, mostrar todos los productos
+            self._cargar_todos_los_productos()
+            if hasattr(self, 'label_sin_productos') and self.label_sin_productos:
+                self.label_sin_productos.config(text=f"❌ No se encontraron productos para: '{texto}'")
     
     def _seleccionar_producto(self):
         """Selecciona un producto de la lista"""
@@ -758,14 +831,13 @@ class CajeroModule:
             DialogHelper.showerror("Error", f"Stock insuficiente para '{nombre_db}'. Disponible: {stock_actual}")
             return
         
+        # Los precios ya están en bolívares directamente
         # Cálculos según tipo de producto
         if es_por_peso:
-            precio_base_bs = precio_por_kg * self.sistema.tasa_dolar
-            precio_final_unitario_bs = precio_base_bs
+            precio_final_unitario_bs = precio_por_kg  # Ya está en bolívares
             total_item_bs = precio_final_unitario_bs * cantidad
         else:
-            precio_base_bs = precio_usd * self.sistema.tasa_dolar
-            precio_final_unitario_bs = precio_base_bs
+            precio_final_unitario_bs = precio_usd  # Ya está en bolívares
             total_item_bs = precio_final_unitario_bs * cantidad
         
         # Agregar al carrito
@@ -774,7 +846,7 @@ class CajeroModule:
             'nombre': nombre_db,
             'categoria': categoria_nombre,
             'cantidad': cantidad,
-            'precio_base_bs': precio_base_bs,
+            'precio_base_bs': precio_final_unitario_bs,
             'monto_iva_bs': 0.0,
             'monto_igtf_bs': 0.0,
             'precio_final_bs': precio_final_unitario_bs, 
@@ -805,23 +877,29 @@ class CajeroModule:
     
     def actualizar_carrito(self):
         """Actualiza la visualización del carrito"""
-        # Calcular totales
+        # Calcular totales (solo en bolívares)
         total_general_bs = self.sistema.obtener_total_carrito()
-        total_usd = self.sistema.obtener_total_carrito_usd()
         
         # Actualizar labels del resumen de venta
-        if self.label_total_usd:
-            self.label_total_usd.config(text=f"Bs {total_general_bs:.2f} / ${total_usd:.2f}")
-                
         if self.label_total_bs:
             self.label_total_bs.config(text=f"Bs {total_general_bs:.2f}")
         
         # Actualizar área del carrito
         self._actualizar_area_carrito()
         
-        # Calcular vuelto si hay monto recibido
+        # Calcular vuelto solo si se paga en dólares
         if self.entry_recibido and self.entry_recibido.get().strip():
             self._calcular_vuelto_automatico()
+        else:
+            # Si no hay dólares recibidos, limpiar vuelto y falta
+            if self.label_vuelto_bs:
+                self.label_vuelto_bs.config(text="Bs 0,00")
+            if self.label_vuelto_usd:
+                self.label_vuelto_usd.config(text="$0.00")
+            if self.label_falta_bs:
+                self.label_falta_bs.config(text="Bs 0,00")
+            if self.label_falta_usd:
+                self.label_falta_usd.config(text="$0.00")
     
     def _actualizar_area_carrito(self):
         """Actualiza el área visual del carrito"""
@@ -1142,32 +1220,76 @@ class CajeroModule:
             pass
     
     def _calcular_vuelto_automatico(self):
-        """Calcula automáticamente el vuelto"""
-        if not self.entry_recibido or not self.entry_recibido.get().strip():
-            # Resetear vuelto a cero
+        """Calcula automáticamente el vuelto solo si se paga en dólares"""
+        # Obtener total en bolívares
+        total_bs = self.sistema.obtener_total_carrito()
+        
+        # Verificar si se está pagando en dólares
+        recibido_usd_str = self.entry_recibido.get().strip() if self.entry_recibido else ""
+        
+        if not recibido_usd_str:
+            # Si no hay dólares recibidos, limpiar vuelto y falta
             if self.label_vuelto_usd:
                 self.label_vuelto_usd.config(text="$0.00")
             if self.label_vuelto_bs:
                 self.label_vuelto_bs.config(text="Bs 0,00")
+            if self.label_falta_bs:
+                self.label_falta_bs.config(text="Bs 0,00")
+            if self.label_falta_usd:
+                self.label_falta_usd.config(text="$0.00")
             return
         
         try:
-            recibido_usd = float(self.entry_recibido.get())
-            total_general_usd = self.sistema.obtener_total_carrito_usd()
+            # Convertir dólares recibidos a bolívares
+            recibido_usd = float(recibido_usd_str)
+            recibido_bs = recibido_usd * self.sistema.tasa_dolar
             
-            # Calcular vuelto en ambas monedas
-            vuelto_usd = recibido_usd - total_general_usd
-            vuelto_bs = vuelto_usd * self.sistema.tasa_dolar
+            # Calcular diferencia
+            diferencia_bs = recibido_bs - total_bs
             
-            # Actualizar labels
-            if self.label_vuelto_usd:
-                self.label_vuelto_usd.config(text=f"${vuelto_usd:.2f}")
-                    
-            if self.label_vuelto_bs:
-                self.label_vuelto_bs.config(text=f"Bs {vuelto_bs:.2f}")
+            if diferencia_bs >= 0:
+                # Hay vuelto (se pagó de más)
+                vuelto_bs = diferencia_bs
+                vuelto_usd = vuelto_bs / self.sistema.tasa_dolar if self.sistema.tasa_dolar > 0 else 0
+                
+                # Actualizar labels de vuelto
+                if self.label_vuelto_usd:
+                    self.label_vuelto_usd.config(text=f"${vuelto_usd:.2f}")
+                if self.label_vuelto_bs:
+                    self.label_vuelto_bs.config(text=f"Bs {vuelto_bs:.2f}")
+                
+                # Limpiar falta
+                if self.label_falta_bs:
+                    self.label_falta_bs.config(text="Bs 0,00")
+                if self.label_falta_usd:
+                    self.label_falta_usd.config(text="$0.00")
+            else:
+                # Falta dinero (no alcanza el pago)
+                falta_bs = abs(diferencia_bs)
+                falta_usd = falta_bs / self.sistema.tasa_dolar if self.sistema.tasa_dolar > 0 else 0
+                
+                # Limpiar vuelto
+                if self.label_vuelto_usd:
+                    self.label_vuelto_usd.config(text="$0.00")
+                if self.label_vuelto_bs:
+                    self.label_vuelto_bs.config(text="Bs 0,00")
+                
+                # Mostrar cuánto falta en ambas monedas
+                if self.label_falta_bs:
+                    self.label_falta_bs.config(text=f"Bs {falta_bs:.2f}")
+                if self.label_falta_usd:
+                    self.label_falta_usd.config(text=f"${falta_usd:.2f}")
                     
         except ValueError:
-            pass
+            # Si hay error, limpiar todo
+            if self.label_vuelto_usd:
+                self.label_vuelto_usd.config(text="$0.00")
+            if self.label_vuelto_bs:
+                self.label_vuelto_bs.config(text="Bs 0,00")
+            if self.label_falta_bs:
+                self.label_falta_bs.config(text="Bs 0,00")
+            if self.label_falta_usd:
+                self.label_falta_usd.config(text="$0.00")
     
     def agregar_producto_rapido(self):
         """Agrega el producto rápidamente cuando se presiona Enter"""
@@ -1286,6 +1408,8 @@ class CajeroModule:
                 self.entry_buscar.delete(0, tk.END)
             if self.entry_recibido:
                 self.entry_recibido.delete(0, tk.END)
+            if self.entry_recibido_bs:
+                self.entry_recibido_bs.delete(0, tk.END)
     
     def _agregar_producto_desde_lista(self):
         """Agrega el producto seleccionado de la lista directamente al carrito"""
@@ -1373,13 +1497,16 @@ class CajeroModule:
                                                     categoria_nombre, cantidad, es_por_peso, 
                                                     precio_por_kg, unidad_medida)
                     
-                    # Limpiar campo de búsqueda y cantidad
-                    self.entry_buscar.delete(0, tk.END)
+                    # Limpiar campo de cantidad pero mantener la lista visible
                     self.entry_cantidad.delete(0, tk.END)
                     self.entry_cantidad.insert(0, "1")
                     
-                    # Mostrar mensaje de éxito
-                    self._mostrar_mensaje_busqueda(f"✅ '{nombre_db}' agregado al carrito")
+                    # Actualizar carrito
+                    self.actualizar_carrito()
+                    
+                    # Mostrar mensaje de éxito sin limpiar la lista
+                    if hasattr(self, 'label_sin_productos') and self.label_sin_productos:
+                        self.label_sin_productos.config(text=f"✅ '{nombre_db}' agregado al carrito")
                     
                 else:
                     DialogHelper.showerror("Error", "No se pudo encontrar el producto seleccionado")
